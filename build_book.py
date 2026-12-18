@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把硬件设计合集的章节拼成单文件（Markdown + HTML，可选 PDF）。
+"""把《硬件设计从零到一》的章节拼成单文件（Markdown + HTML，可选 PDF）。
 
 用法：
     python build_book.py            # 生成 合集全文.md / 合集全文.html
@@ -73,10 +73,10 @@ def build_markdown() -> str:
     parts = [
         "<!-- 本文件由 build_book.py 自动生成；请修改各章节源文件，不要直接改这里。 -->",
         "",
-        "# 硬件设计合集（全文）",
+        "# 硬件设计从零到一（第一册·全文）",
         "",
-        "> 从画第一块板，到做出一台双通道测量仪。版本 V1.0，2026-12-12。",
-        "> 章节源文件在 `硬件设计合集/` 目录下；本文件由 `build_book.py` 拼接。",
+        "> 第一册：从画第一块板，到做出一台双通道测量仪。版本 V1.0，2026-12-18。",
+        "> 章节源文件在仓库根目录与第 1–3 篇目录下；本文件由 `build_book.py` 拼接。",
         "",
     ]
     for rel in ORDER:
@@ -95,7 +95,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>硬件设计合集（全文）</title>
+<title>硬件设计从零到一（第一册·全文）</title>
 <style>
   :root {{ --fg:#1f2328; --muted:#59636e; --line:#d0d7de; --bg:#ffffff; --code:#f6f8fa; --accent:#0969da; }}
   * {{ box-sizing: border-box; }}
@@ -147,9 +147,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <body>
 <div class="wrap">
 <header>
-  <h1>硬件设计合集</h1>
-  <p>从画第一块板，到做出一台双通道测量仪</p>
-  <p>版本 V1.0 · 2026-12-12 · 第 1 篇（基本功）+ 第 2 篇（项目实战）+ 第 3 篇（工具书）</p>
+  <h1>硬件设计从零到一</h1>
+  <p>第一册：从画第一块板，到做出一台双通道测量仪</p>
+  <p>版本 V1.0 · 2026-12-18 · 第 1 篇（基本功）+ 第 2 篇（项目实战）+ 第 3 篇（工具书）</p>
 </header>
 <div class="toc">
 <h2>目录</h2>
@@ -174,7 +174,7 @@ def build_html(md_text: str) -> str:
     )
     body = md.convert(md_text)
     toc = md.toc
-    # 去掉目录里的“硬件设计合集（全文）”这一条（它是书名，不是章节）
+    # 去掉目录里的“硬件设计从零到一（第一册·全文）”这一条（它是书名，不是章节）
     toc = re.sub(r"<li>.*?</li>\s*", "", toc, count=1, flags=re.S)
     return HTML_TEMPLATE.format(toc=toc, body=body)
 

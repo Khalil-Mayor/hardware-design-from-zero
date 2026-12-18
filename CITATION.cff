@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it."
-title: "硬件设计合集：从画第一块板，到做出一台双通道测量仪"
+title: "硬件设计从零到一（第一册：从画第一块板，到做出一台双通道测量仪）"
 version: 1.0.0
 date-released: 2026-12-18
 repository-code: "https://github.com/Khalil-Mayor/hardware-design-from-zero"
