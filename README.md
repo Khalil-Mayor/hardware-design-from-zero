@@ -2,6 +2,8 @@
 
 > 版本：V1.0（公开版）　｜　最后更新：2026-12-18　｜　作者：Mr Khalil（AI 辅助整理）
 >
+> 仓库：[Gitee](https://gitee.com/mr-khalil/hardware-design-from-zero) ｜ [GitHub](https://github.com/Khalil-Mayor/hardware-design-from-zero)
+>
 > 这是一套“边做边写”的硬件设计教程 + 工具书。第 1 篇是通用的画板基本功，第 2 篇是双通道测量仪的完整实战，第 3 篇是随时可查的公式、清单和错题本。后面会继续往里加东西。
 
 > **公开版说明**：已裁掉编辑器界面/账号信息，移除本机路径；BOM 提供了修正版（`assets/BOM_修正版.xlsx`），原始 BOM 保留作案例。**硬件 V1.0 已完成，固件与标定尚未完成**，指标表中的精度是设计目标，不是实测结果。

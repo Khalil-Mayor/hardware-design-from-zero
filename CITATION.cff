@@ -3,6 +3,8 @@ message: "If you use this work, please cite it."
 title: "硬件设计合集：从画第一块板，到做出一台双通道测量仪"
 version: 1.0.0
 date-released: 2026-12-18
+repository-code: "https://github.com/Khalil-Mayor/hardware-design-from-zero"
+url: "https://gitee.com/mr-khalil/hardware-design-from-zero"
 authors:
   - name: "Mr Khalil"
 license: CC-BY-SA-4.0
