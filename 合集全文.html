@@ -1,0 +1,6011 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>硬件设计合集（全文）</title>
+<style>
+  :root { --fg:#1f2328; --muted:#59636e; --line:#d0d7de; --bg:#ffffff; --code:#f6f8fa; --accent:#0969da; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+         line-height: 1.75; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 28px 80px; }
+  header { border-bottom: 2px solid var(--line); margin-bottom: 28px; padding-bottom: 18px; }
+  header h1 { margin: 0 0 6px; font-size: 30px; }
+  header p { margin: 4px 0; color: var(--muted); }
+  .toc { background: #f6f8fa; border: 1px solid var(--line); border-radius: 8px;
+          padding: 12px 18px; margin: 18px 0 32px; }
+  .toc h2 { font-size: 16px; margin: 4px 0 8px; border: none; }
+  .toc ul { margin: 0; padding-left: 20px; }
+  .toc li { margin: 2px 0; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  h1 { font-size: 25px; margin: 44px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  h2 { font-size: 20px; margin: 30px 0 10px; }
+  h3 { font-size: 17px; margin: 22px 0 8px; }
+  h4 { font-size: 15.5px; margin: 18px 0 6px; }
+  p { margin: 10px 0; }
+  a { color: var(--accent); }
+  blockquote { margin: 12px 0; padding: 8px 16px; border-left: 4px solid var(--accent);
+                background: #f0f6fc; color: #24323d; }
+  code { font-family: Consolas, "Cascadia Code", "Courier New", monospace; font-size: 0.92em;
+          background: var(--code); padding: 2px 5px; border-radius: 4px; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px;
+         padding: 12px 14px; overflow-x: auto; line-height: 1.5; }
+  pre code { background: none; padding: 0; font-size: 0.9em; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 0.95em; }
+  th, td { border: 1px solid var(--line); padding: 6px 9px; vertical-align: top; }
+  th { background: #f6f8fa; text-align: left; }
+  tr:nth-child(even) td { background: #fbfcfd; }
+  img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+  hr { border: none; border-top: 1px solid var(--line); margin: 34px 0; }
+  li { margin: 4px 0; }
+  footer { margin-top: 50px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  @media print {
+    .wrap { max-width: none; padding: 0; }
+    a { color: inherit; text-decoration: none; }
+    h1 { page-break-before: always; }
+    h1:first-of-type { page-break-before: auto; }
+    pre, table, img, blockquote { page-break-inside: avoid; }
+    .toc { page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>硬件设计合集</h1>
+  <p>从画第一块板，到做出一台双通道测量仪</p>
+  <p>版本 V1.0 · 2026-12-12 · 第 1 篇（基本功）+ 第 2 篇（项目实战）+ 第 3 篇（工具书）</p>
+</header>
+<div class="toc">
+<h2>目录</h2>
+<div class="toc">
+<ul>
+<li><a href="#00">00 导读：怎么用这套合集</a></li>
+<li><a href="#1-pcb">第 1 篇 硬件的从零到一：PCB 画板流程（抄板 + 数据手册）</a></li>
+<li><a href="#pcb">PCB 入门路线图 + 检查清单</a></li>
+<li><a href="#2-01">第 2 篇 01 指标与方案</a></li>
+<li><a href="#2-02">第 2 篇 02 系统框图、电源树、引脚分配</a></li>
+<li><a href="#2-03">第 2 篇 03 原理图：电源</a></li>
+<li><a href="#2-04-mcu">第 2 篇 04 原理图：MCU 最小系统</a></li>
+<li><a href="#2-05">第 2 篇 05 原理图：电压通道</a></li>
+<li><a href="#2-06">第 2 篇 06 原理图：频率通道</a></li>
+<li><a href="#2-07">第 2 篇 07 原理图：人机与接口</a></li>
+<li><a href="#2-08">第 2 篇 08 网表复核：让连接自己说话</a></li>
+<li><a href="#2-09-bom">第 2 篇 09 封装与 BOM</a></li>
+<li><a href="#2-10-pcb">第 2 篇 10 PCB 布局</a></li>
+<li><a href="#2-11-pcb">第 2 篇 11 PCB 布线</a></li>
+<li><a href="#2-12-drc3d">第 2 篇 12 DRC、3D 与打样</a></li>
+<li><a href="#2-13">第 2 篇 13 焊接、上电与调试</a></li>
+<li><a href="#2-14">第 2 篇 14 固件与标定（待续）</a></li>
+<li><a href="#01_2">工具书 01 数据手册阅读法</a></li>
+<li><a href="#02_2">工具书 02 公式速查</a></li>
+<li><a href="#03_2">工具书 03 检查清单</a></li>
+<li><a href="#04_2">工具书 04 错题本</a></li>
+<li><a href="#05_1">工具书 05 新项目模板</a></li>
+<li><a href="#06_1">工具书 06 测试记录模板</a></li>
+</ul>
+</div>
+
+</div>
+<!-- 本文件由 build_book.py 自动生成；请修改各章节源文件，不要直接改这里。 -->
+
+<h1 id="_1">硬件设计合集（全文）</h1>
+<blockquote>
+<p>从画第一块板，到做出一台双通道测量仪。版本 V1.0，2026-12-12。
+章节源文件在 <code>硬件设计合集/</code> 目录下；本文件由 <code>build_book.py</code> 拼接。</p>
+</blockquote>
+<hr />
+<h1 id="00">00　导读：怎么用这套合集</h1>
+<h2 id="01">0.1　为什么要把过程写下来</h2>
+<p>画完一块板，最容易被忘掉的是“当时为什么这么接”。</p>
+<p>过两周再看原理图，只记得“这里有个 10 kΩ”，想不起它是上拉、分压还是限流；过两个月再画第二块板，同样的坑会再踩一次。所以这套合集不只是“教程”，也是<strong>项目档案</strong>：</p>
+<ul>
+<li>成功的做法，写成可复用的步骤；</li>
+<li>犯过的错，写成错题本；</li>
+<li>算过的数，写成公式和例子；</li>
+<li>没做完的，留成“待续”的章节。</li>
+</ul>
+<h2 id="02">0.2　这个项目的主线</h2>
+<p>双通道测量仪覆盖电赛仪器仪表题的核心链路：</p>
+<pre><code>被测信号
+  ├─ 电压：0–30 V → 分压 → 跟随 → 钳位 → ADC（PA1）
+  └─ 频率：1 kHz–1 MHz → 隔直 → 偏置 → 比较/整形 → 定时器（PA0）
+        ↓
+      STM32F103C8T6
+        ↓
+      OLED 显示 + 按键 + 串口
+</code></pre>
+<p>对应到学习目标：</p>
+<table>
+<thead>
+<tr>
+<th>链路</th>
+<th>你学到的东西</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>信号调理</td>
+<td>分压、阻抗、运放跟随、比较器迟滞、钳位保护</td>
+</tr>
+<tr>
+<td>采集/计数</td>
+<td>ADC 采样、定时器输入捕获/外部计数、误差预算</td>
+</tr>
+<tr>
+<td>处理</td>
+<td>校准、滤波、模式切换、显示刷新</td>
+</tr>
+<tr>
+<td>显示/交互</td>
+<td>OLED、I²C、按键消抖、界面</td>
+</tr>
+<tr>
+<td>工程</td>
+<td>数据手册、网表、封装、BOM、布局布线、DRC、上电调试</td>
+</tr>
+</tbody>
+</table>
+<h2 id="03">0.3　这套合集的结构</h2>
+<pre><code>硬件设计合集/
+├─ README.md                    总索引
+├─ 00_导读.md                   本篇
+├─ 第1篇_硬件的从零到一.md       通用画板流程
+├─ 第1篇_附录_PCB入门路线图与检查清单.md
+├─ 第2篇_双通道测量仪实战/
+│   ├─ 01_指标与方案.md
+│   ├─ 02_框图_电源树_引脚.md
+│   ├─ 03_原理图_电源.md
+│   ├─ 04_原理图_MCU最小系统.md
+│   ├─ 05_原理图_电压通道.md
+│   ├─ 06_原理图_频率通道.md
+│   ├─ 07_原理图_人机与接口.md
+│   ├─ 08_网表复核.md
+│   ├─ 09_封装与BOM.md
+│   ├─ 10_PCB布局.md
+│   ├─ 11_PCB布线.md
+│   ├─ 12_DRC_打样.md
+│   ├─ 13_焊接上电调试.md
+│   └─ 14_固件与标定_待续.md
+├─ 第3篇_工具书/
+│   ├─ 01_数据手册阅读法.md
+│   ├─ 02_公式速查.md
+│   ├─ 03_检查清单.md
+│   ├─ 04_错题本.md
+│   ├─ 05_新项目模板.md
+│   └─ 06_测试记录模板.md
+├─ assets/                      图片、网表、BOM
+└─ 合集全文.md                  自动拼接的单文件版
+</code></pre>
+<h2 id="04">0.4　三条阅读路径</h2>
+<p><strong>A. 零基础，跟着做</strong></p>
+<ol>
+<li>第 1 篇：把“拆块—抄—查—改”的方法过一遍；</li>
+<li>第 2 篇 01–02：定指标、画框图；</li>
+<li>第 2 篇 03–07：一块一块画原理图；</li>
+<li>第 2 篇 08：导出网表，逐行核对；</li>
+<li>第 2 篇 09–12：封装、BOM、布局、布线、DRC、打样；</li>
+<li>第 2 篇 13：焊接、上电、调试；</li>
+<li>第 2 篇 14：固件与标定。</li>
+</ol>
+<p><strong>B. 只画过电源板，想画带 MCU 的板</strong></p>
+<p>直接看第 2 篇，重点：</p>
+<ul>
+<li>04 MCU 最小系统（去耦、晶振、复位、BOOT、SWD）；</li>
+<li>05/06 模拟前端（分压、跟随、比较器迟滞、钳位）；</li>
+<li>08 网表复核（MCU 板的连接多，必须核）；</li>
+<li>10/11 布局布线（晶振、模拟区、地）。</li>
+</ul>
+<p><strong>C. 只查资料</strong></p>
+<ul>
+<li>公式 → 第 3 篇 02；</li>
+<li>检查清单 → 第 3 篇 03；</li>
+<li>踩过的坑 → 第 3 篇 04；</li>
+<li>数据手册怎么读 → 第 3 篇 01。</li>
+</ul>
+<h2 id="05">0.5　做这个项目时的三个习惯</h2>
+<p><strong>① 先问“它解决什么问题”</strong></p>
+<p>每放一个器件，先写一句话：</p>
+<blockquote>
+<p>这个电阻把 0–30 V 分到 ADC 能接受的 0–3 V。</p>
+</blockquote>
+<p>写不出来，说明还没想清楚，先别放。</p>
+<p><strong>② 每个值都有依据</strong></p>
+<ul>
+<li>分压比：<code>30 V × 10/(100+10) = 2.727 V</code>；</li>
+<li>迟滞：<code>3.3 × (1k‖50k)/(1k‖50k+100k) ≈ 32 mV</code>；</li>
+<li>晶振负载电容：<code>C = 2 × (CL − Cstray)</code>。</li>
+</ul>
+<p>依据可以来自数据手册、公式、实测，不能是“别人都这么画”。</p>
+<p><strong>③ 用网表验证，不用截图验证</strong></p>
+<p>截图会骗人：线交叉了不一定连，标签重名了不一定通。<strong>导出的网表才是唯一真相</strong>。每画完一块，导出网表，对着“应该有哪些成员”逐行核。</p>
+<h2 id="06">0.6　工具与环境</h2>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>立创 EDA 专业版</td>
+<td>原理图、PCB、3D、DRC、BOM</td>
+</tr>
+<tr>
+<td>立创商城</td>
+<td>选型、封装、库存、价格</td>
+</tr>
+<tr>
+<td>STM32F103C8T6 最小系统板/自画板</td>
+<td>主控</td>
+</tr>
+<tr>
+<td>USB-TTL（CH340）</td>
+<td>串口调试（外接，4P 排针）</td>
+</tr>
+<tr>
+<td>ST-Link</td>
+<td>SWD 下载</td>
+</tr>
+<tr>
+<td>万用表</td>
+<td>电压/通断/极性</td>
+</tr>
+<tr>
+<td>示波器</td>
+<td>晶振、比较器输出、1 MHz 波形</td>
+</tr>
+<tr>
+<td>信号源</td>
+<td>1 kHz–1 MHz 方波/正弦/三角</td>
+</tr>
+<tr>
+<td>可调电源</td>
+<td>0–30 V 电压测试、5 V 供电</td>
+</tr>
+</tbody>
+</table>
+<p>固件工具链：PlatformIO（本机已验证可编译 F1）或 Keil/CubeIDE；第 2 篇第 14 章再展开。</p>
+<h2 id="07">0.7　安全与边界</h2>
+<ul>
+<li>30 V 直流不是致命电压，但仍要避免短路、反接、探针滑落；</li>
+<li>两个输入通道<strong>必须共地</strong>；接不同信号源时注意地环；</li>
+<li>测频输入幅度不要超过 5 Vpp（设计目标 0.1–5 Vpp），反接/浪涌靠钳位保护；</li>
+<li>板子上电前先量电阻、限流上电、分级焊接；</li>
+<li>不要让金属工具同时碰到电源和地。</li>
+</ul>
+<h2 id="08">0.8　关于“错题”</h2>
+<p>这套合集里会反复出现“错误案例”，比如：</p>
+<ul>
+<li>两个 DC 座并联；</li>
+<li>晶振没接、负载电容接成串联；</li>
+<li>运放同相/反相接反；</li>
+<li>钳位二极管 BAT54S 方向反了；</li>
+<li>比较器信号进了 IN−，IN+ 只剩反馈；</li>
+<li>BOM 里 27 pF 的料号是 100 nF。</li>
+</ul>
+<p>这些不是“丢人的事”，是<strong>最值钱的部分</strong>。别人看教程只看到“正确结果”，你看错题本能看到“为什么会错”。</p>
+<h2 id="09">0.9　后续怎么往里加</h2>
+<ul>
+<li>第 2 篇第 14 章（固件）、第 13 章（实测）、第 9 章（BOM 修正）都会继续补；</li>
+<li>新项目按第 3 篇 05 的模板开新篇；</li>
+<li>每次更新，在 README 的“状态与后续”里改勾选，并加一行日期；</li>
+<li>单文件版用 <code>build_book.py</code> 重新生成（见 README 的“合集全文”）。</li>
+</ul>
+<h2 id="010">0.10　成品一瞥</h2>
+<p><img alt="最终原理图" src="assets/最终原理图.jpg" /></p>
+<p><img alt="最终 3D 渲染" src="assets/最终3D渲染.jpg" /></p>
+<blockquote>
+<p>原理图分块：电源、SWD、串口、指示灯、MCU、电压通道、频率通道、HMI。PCB 布局/3D 见第 2 篇第 10–12 章。</p>
+</blockquote>
+<hr />
+<p>下一章：<a href="第1篇_硬件的从零到一.md">第 1 篇　硬件的从零到一</a></p>
+<hr />
+<h1 id="1-pcb">第 1 篇　硬件的从零到一：PCB 画板流程（抄板 + 数据手册）</h1>
+<blockquote>
+<p><strong>本篇在合集里的位置</strong>：这是通用基本功，来源是我最早学画电源板时的笔记。第 2 篇会把这套流程完整地用在一台双通道测量仪上。</p>
+<p>读法建议：先把“拆块 → 抄 → 查 → 改”这套方法记住；第 2 篇每画一块，都可以回到这里对照步骤。</p>
+</blockquote>
+<p><strong>第 1 篇的步骤 → 第 2 篇的对应章节</strong></p>
+<table>
+<thead>
+<tr>
+<th>第 1 篇</th>
+<th>第 2 篇</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 准备（软件、参考图、手册、三张表）</td>
+<td>00 导读、第 2 篇 01 指标</td>
+</tr>
+<tr>
+<td>1 拆块</td>
+<td>第 2 篇 02 框图</td>
+</tr>
+<tr>
+<td>2 画第一个功能块</td>
+<td>第 2 篇 03 电源</td>
+</tr>
+<tr>
+<td>3 画其余功能块</td>
+<td>第 2 篇 04–07（MCU、电压、频率、HMI）</td>
+</tr>
+<tr>
+<td>4 连线与命名</td>
+<td>第 2 篇 03–07 的网表</td>
+</tr>
+<tr>
+<td>5 检查</td>
+<td>第 2 篇 08 网表复核、第 3 篇 03 检查清单</td>
+</tr>
+<tr>
+<td>6 指定封装</td>
+<td>第 2 篇 09 封装与 BOM</td>
+</tr>
+<tr>
+<td>7 布局</td>
+<td>第 2 篇 10</td>
+</tr>
+<tr>
+<td>8 布线</td>
+<td>第 2 篇 11</td>
+</tr>
+<tr>
+<td>9 输出与下单</td>
+<td>第 2 篇 12</td>
+</tr>
+<tr>
+<td>10 打样回来之后</td>
+<td>第 2 篇 13</td>
+</tr>
+<tr>
+<td>附录 A/B</td>
+<td>第 3 篇 02 公式速查</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<blockquote>
+<blockquote>
+<blockquote>
+<p>这个是我根据我前一段学原理图设计看的一些视频，包括跟着开源工程学画原理图时候所涉及到的一些知识和大概的路径方法。
+我当时学的时候每一步都详细问了ai是需要怎么走的，最后我跟着走完电源设计之后让ai总结了一下我都具体走过了哪些流程，用的方法。</p>
+<p>我觉得总结来看基本就是照猫画虎式的入门，找一个开源的工程（比较好的），然后开始“抄”就行（此抄非彼抄），具体就看下面了，过程中会学到怎么看数据手册，从中提取有效信息来辅助画板（数据手册里面的 Typical Application（典型应用图）可能会比较偶用，基本上就告诉你哪里需要怎么接了，只需要你根据自己的情况计算改一改电阻电容什么的值罢了）</p>
+</blockquote>
+</blockquote>
+</blockquote>
+<h2 id="_2">目录</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>章节</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#c0">0</a></td>
+<td>准备</td>
+<td>软件、开源参考图、手册、三张表</td>
+</tr>
+<tr>
+<td><a href="#c1">1</a></td>
+<td>拆块</td>
+<td>画方块图、查芯片 Features</td>
+</tr>
+<tr>
+<td><a href="#c2">2</a></td>
+<td>画第一个功能块</td>
+<td>从最简单的块起步</td>
+</tr>
+<tr>
+<td><a href="#c3">3</a></td>
+<td>画其余功能块</td>
+<td>以 Buck 为例的完整步骤</td>
+</tr>
+<tr>
+<td><a href="#c4">4</a></td>
+<td>连线与命名</td>
+<td>全局网络、跨块连接</td>
+</tr>
+<tr>
+<td><a href="#c5">5</a></td>
+<td>检查</td>
+<td>三色标记、连接、网络、ERC</td>
+</tr>
+<tr>
+<td><a href="#c6">6</a></td>
+<td>指定封装</td>
+<td>每个元件的外壳</td>
+</tr>
+<tr>
+<td><a href="#c7">7</a></td>
+<td>布局</td>
+<td>抄 EVM、查 Layout、摆放顺序</td>
+</tr>
+<tr>
+<td><a href="#c8">8</a></td>
+<td>布线</td>
+<td>功率、信号、地、过孔、DRC</td>
+</tr>
+<tr>
+<td><a href="#c9">9</a></td>
+<td>输出与下单</td>
+<td>BOM、Gerber、打样参数</td>
+</tr>
+<tr>
+<td><a href="#c10">10</a></td>
+<td>打样回来之后</td>
+<td>上电七步</td>
+</tr>
+<tr>
+<td><a href="#ca">A</a></td>
+<td>附录 A</td>
+<td>常用公式</td>
+</tr>
+<tr>
+<td><a href="#cb">B</a></td>
+<td>附录 B</td>
+<td>抄/查/改 一页速查</td>
+</tr>
+</tbody>
+</table>
+<p><strong>方法约定</strong></p>
+<ul>
+<li><strong>抄</strong> = 照参考图或手册典型应用图，逐件搬过来</li>
+<li><strong>查</strong> = 对芯片数据手册，找出每个元件的作用和取值依据</li>
+<li><strong>改</strong> = 代入自己的工况，重算参数、更换器件</li>
+</ul>
+<hr />
+<p><a id="c0"></a></p>
+<h2 id="0">0　准备</h2>
+<h3 id="01_1">0.1　装软件</h3>
+<p>下载「立创EDA专业版」，安装。新建工程 <code>board_v1</code>，新建原理图，图纸选 <strong>A3 横向</strong>。</p>
+<h3 id="02_1">0.2　备参考图</h3>
+<p>找一张与目标功能相同的完整原理图，<strong>彩色打印 A3</strong>，贴在手边。</p>
+<h3 id="03_1">0.3　备手册</h3>
+<p>找到参考图里每颗芯片的官方数据手册。每份打印这 5 页：
+1. Absolute Maximum Ratings（绝对最大值）
+2. Pin Configuration and Functions（引脚功能）
+3. Typical Application（典型应用图）
+4. Design Requirements（设计条件）
+5. Layout（布局指南）</p>
+<h3 id="04_1">0.4　建三张表</h3>
+<table>
+<thead>
+<tr>
+<th>表</th>
+<th>列</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>网络清单</td>
+<td>网络名 / 电压 / 最大电流 / 从哪来 / 到哪去</td>
+<td>画之前定骨架</td>
+</tr>
+<tr>
+<td>元件户口</td>
+<td>位号 / 手册页码 / 一句话作用</td>
+<td>保证每个元件都查过</td>
+</tr>
+<tr>
+<td>差异表</td>
+<td>我的值 / 参考值 / 为什么不同</td>
+<td>记录改动理由</td>
+</tr>
+</tbody>
+</table>
+<p><strong>完成标准</strong>：三张表建好，开源参考图和手册都在手边。</p>
+<hr />
+<p><a id="c1"></a></p>
+<h2 id="1">1　拆块</h2>
+<h3 id="11">1.1　画方块</h3>
+<p>在打印的参考图上，用马克笔框出 <strong>4~7 个功能块</strong>（电源输入、保护、降压、稳压、接口……）。</p>
+<h3 id="12">1.2　每块写一句</h3>
+<p>在每个框旁边写一句「这块把什么变成什么」，例如「把 24V 变成 5V」。</p>
+<h3 id="13">1.3　查芯片能力</h3>
+<p>对每个框：
+1. 找到框里最核心的那颗芯片型号
+2. 打开手册第 1 页 Features
+3. 抄三个数到本子上：<strong>最大输入电压、最大输出电流、开关频率</strong></p>
+<h3 id="14">1.4　画电源树</h3>
+<p>在纸上画一条从左到右的线，标出每一级的电压：<code>24V → 5V → 3.3V</code>，每个节点下列出挂在上面的块。</p>
+<p><strong>完成标准</strong>：一张方块图 + 一棵电源树 + 每块芯片的三个关键参数。</p>
+<hr />
+<p><a id="c2"></a></p>
+<h2 id="2">2　画第一个功能块</h2>
+<p><strong>选元件最少的那个块开始</strong>（一般是稳压芯片，5 个脚左右）。</p>
+<h3 id="21">2.1　放芯片</h3>
+<p><code>P</code> 打开元件库，搜型号，选<strong>带封装</strong>的符号，拖到图纸中间。</p>
+<h3 id="22">2.2　列引脚表</h3>
+<p>打开手册 Pin Functions，抄成表：</p>
+<table>
+<thead>
+<tr>
+<th>脚</th>
+<th>名称</th>
+<th>必须接什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>VIN</td>
+<td>输入电源 + 电容到地</td>
+</tr>
+<tr>
+<td>2</td>
+<td>VSS</td>
+<td>地</td>
+</tr>
+<tr>
+<td>3</td>
+<td>CE</td>
+<td>上拉电阻到 VIN</td>
+</tr>
+<tr>
+<td>4</td>
+<td>NC</td>
+<td>不接</td>
+</tr>
+<tr>
+<td>5</td>
+<td>VOUT</td>
+<td>输出 + 电容到地</td>
+</tr>
+</tbody>
+</table>
+<h3 id="23">2.3　一个脚一个脚接</h3>
+<p>规则：<strong>每次只接一个脚，接完在纸上打勾。</strong></p>
+<ul>
+<li>电源脚 → 拉线，放电源符号</li>
+<li>地脚 → 拉线，放地符号</li>
+<li>控制脚 → 接电阻，另一端接电源或地</li>
+<li>空脚 → 放「不连接」叉号</li>
+</ul>
+<h3 id="24">2.4　加去耦电容</h3>
+<p>每个电源脚旁边放一颗 100nF 或 1~10µF，一头接电源脚，一头接地。</p>
+<h3 id="25">2.5　查工况</h3>
+<p>翻到手册 Design Requirements，看这张图是给多少伏、多少安设计的。</p>
+<h3 id="26">2.6　改参数</h3>
+<p>用附录 A 的公式，算 1~2 个值（分压电阻、限流电阻），写进差异表。</p>
+<p><strong>完成标准</strong>：ERC 无错误；每个脚都有落点；能说出每个脚的作用。</p>
+<hr />
+<p><a id="c3"></a></p>
+<h2 id="3">3　画其余功能块</h2>
+<p>以降压芯片为例，其余块同理。</p>
+<h3 id="31">3.1　抄典型应用图</h3>
+<p>打开手册 Typical Application，把图上的元件逐个抄成清单（位号、值、作用三列）。</p>
+<h3 id="32">3.2　先画主干</h3>
+<p>在图中央画一条从左到右的线：</p>
+<pre><code>输入 ──► [芯片] ──► 电感 ──► 输出
+</code></pre>
+<p><strong>这条线上只放：输入、芯片、电感、输出。</strong> 其余元件都不许放进来。</p>
+<h3 id="33">3.3　三问检查主干</h3>
+<ol>
+<li>电感有一头直接连芯片的开关脚（SW）吗？</li>
+<li>二极管接在 SW 和地之间吗？阴极（有竖线那端）朝 SW 吗？</li>
+<li>电感另一头是输出吗？那里有电容和分压电阻吗？</li>
+</ol>
+<p>三问都答「是」才继续。</p>
+<h3 id="34">3.4　挂并联支路</h3>
+<p>从主干往下挂，每个支路都是「接到地」：</p>
+<table>
+<thead>
+<tr>
+<th>支路</th>
+<th>从哪挂</th>
+<th>挂到哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>续流二极管</td>
+<td>SW</td>
+<td>地</td>
+</tr>
+<tr>
+<td>输出电容</td>
+<td>输出</td>
+<td>地</td>
+</tr>
+<tr>
+<td>分压电阻上</td>
+<td>输出</td>
+<td>抽头（FB）</td>
+</tr>
+<tr>
+<td>分压电阻下</td>
+<td>抽头（FB）</td>
+<td>地</td>
+</tr>
+<tr>
+<td>输入电容</td>
+<td>输入</td>
+<td>地</td>
+</tr>
+</tbody>
+</table>
+<h3 id="35">3.5　按脚顺序接完</h3>
+<p>按 1→8 脚的顺序，每接一个打勾：</p>
+<table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>脚</th>
+<th>接到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>VIN</td>
+<td>输入 + 电容到地</td>
+</tr>
+<tr>
+<td>2</td>
+<td>EN</td>
+<td>两个电阻分压（上接输入、下接地）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>RT</td>
+<td>电阻到地</td>
+</tr>
+<tr>
+<td>4</td>
+<td>BOOT</td>
+<td>电容，另一端接 SW</td>
+</tr>
+<tr>
+<td>5</td>
+<td>SW</td>
+<td>电感 + 二极管阴极</td>
+</tr>
+<tr>
+<td>6</td>
+<td>FB</td>
+<td>分压抽头</td>
+</tr>
+<tr>
+<td>7</td>
+<td>COMP</td>
+<td>电阻串电容到地，另并一个小电容到地</td>
+</tr>
+<tr>
+<td>8</td>
+<td>GND / EP</td>
+<td>地</td>
+</tr>
+</tbody>
+</table>
+<h3 id="36">3.6　查设计条件</h3>
+<p>手册 Design Requirements 给出的 Vin / Vout / Iout / fsw，和你的目标对比，列出不同项。</p>
+<h3 id="37">3.7　改参数</h3>
+<p>逐项重算，写进差异表：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>公式</th>
+<th>参考值</th>
+<th>我的值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输出电压</td>
+<td><code>Vout = Vref × (1 + R1/R2)</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>开关频率</td>
+<td>查手册对照表</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>电感纹波</td>
+<td><code>ΔI = (Vin−Vout)×D/(L×f)</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>启动电压</td>
+<td><code>Vstart = Vth × (1+Rtop/Rbot)</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>二极管耐压</td>
+<td><code>&gt; Vin + 余量</code></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>完成标准</strong>：三问全过；至少改了 3 个值并写了理由。</p>
+<hr />
+<p><a id="c4"></a></p>
+<h2 id="4">4　连线与命名</h2>
+<h3 id="41">4.1　定全局网络名</h3>
+<p>先定这几个，全板不许再改：</p>
+<table>
+<thead>
+<tr>
+<th>名字</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VIN_24V</code></td>
+<td>输入正</td>
+</tr>
+<tr>
+<td><code>GND_IN</code></td>
+<td>输入侧地</td>
+</tr>
+<tr>
+<td><code>GND</code></td>
+<td>板内地</td>
+</tr>
+<tr>
+<td><code>+5V</code></td>
+<td>5V</td>
+</tr>
+<tr>
+<td><code>VCC</code></td>
+<td>3.3V</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42">4.2　块间连接</h3>
+<p>块与块之间用同名电源/地符号，不要拉长线。</p>
+<h3 id="43">4.3　查「一根线两个名字」</h3>
+<p>点一下每根主线，看状态栏显示的名字。<strong>同一根线上只能有一个名字。</strong></p>
+<h3 id="44">4.4　查「一个名字两地」</h3>
+<p>点「高亮网络」，逐个点亮电源和地，看亮的范围是否完整。</p>
+<p><strong>完成标准</strong>：高亮任一电源或地，该连的元件全部亮起，不该连的不亮。</p>
+<hr />
+<p><a id="c5"></a></p>
+<h2 id="5">5　检查</h2>
+<h3 id="51">5.1　三色标记</h3>
+<p>对每个元件做标记：</p>
+<table>
+<thead>
+<tr>
+<th>颜色</th>
+<th>标准</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🟢 绿</td>
+<td>能说出作用，并能在手册里指出依据</td>
+</tr>
+<tr>
+<td>🟡 黄</td>
+<td>知道作用，值没验算</td>
+</tr>
+<tr>
+<td>🔴 红</td>
+<td>说不出作用</td>
+</tr>
+</tbody>
+</table>
+<p><strong>红线清零，黄线不超过 20%。</strong> 红的逐个查手册，查完改绿。</p>
+<h3 id="52">5.2　连接检查</h3>
+<ul>
+<li>每个芯片电源脚旁边有电容</li>
+<li>空脚都打了叉</li>
+<li>复位、使能脚有上拉或下拉</li>
+<li>二极管、电解电容方向正确</li>
+<li>MOS 的 D/S/G 没接反</li>
+</ul>
+<h3 id="53">5.3　网络检查</h3>
+<ul>
+<li>没有软件自动生成的名字（<code>NetC1_1</code>）</li>
+<li>没有重复位号</li>
+<li>没有重复网络标签</li>
+<li>每个网络至少两个端点</li>
+</ul>
+<h3 id="54-erc">5.4　跑 ERC</h3>
+<p>菜单「设计」→「检查」→ ERC，运行。<strong>红色为零才能继续。</strong></p>
+<p><strong>完成标准</strong>：红线清零，ERC 红色为零。</p>
+<hr />
+<p><a id="c6"></a></p>
+<h2 id="6">6　指定封装</h2>
+<h3 id="61">6.1　打开封装管理器</h3>
+<p>菜单「工具」→「封装管理器」。</p>
+<h3 id="62">6.2　逐个指定</h3>
+<table>
+<thead>
+<tr>
+<th>元件</th>
+<th>封装</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>电阻、小电容</td>
+<td>0603</td>
+</tr>
+<tr>
+<td>大电容</td>
+<td>0805 / 1210</td>
+</tr>
+<tr>
+<td>三脚 / 五脚芯片</td>
+<td>SOT-23 / SOT-23-5</td>
+</tr>
+<tr>
+<td>八脚芯片</td>
+<td>SOP-8 / HSOP-8</td>
+</tr>
+<tr>
+<td>二极管</td>
+<td>SOD-123 / SMA</td>
+</tr>
+<tr>
+<td>电感</td>
+<td>6×6 / 5×5（按实测）</td>
+</tr>
+<tr>
+<td>连接器</td>
+<td>按实物量针距</td>
+</tr>
+</tbody>
+</table>
+<h3 id="63">6.3　核对三处</h3>
+<ol>
+<li>电解电容的正负标记</li>
+<li>芯片一脚标记</li>
+<li>连接器针距（2.54 / 2.0 / 1.25mm）</li>
+</ol>
+<h3 id="64">6.4　位号查重</h3>
+<p>导出 BOM，看有没有两个相同的位号。</p>
+<p><strong>完成标准</strong>：封装管理器无空白项，BOM 位号无重复。</p>
+<hr />
+<p><a id="c7"></a></p>
+<h2 id="7">7　布局</h2>
+<h3 id="_3">！！！我觉得刚开始可以先抄开源的就行，具体的布局知识细节抖音或者一些视频网站挺多几分钟小视频讲一个个的注意点的，可以慢慢积累，刚开始能用就行</h3>
+<h3 id="71-evm">7.1　抄 EVM</h3>
+<p>搜「芯片型号 + EVM」或「+ 评估板」，下载官方 PCB 文件或图片，看它<strong>元件怎么摆</strong>。</p>
+<h3 id="72-layout">7.2　查 Layout 章节</h3>
+<p>打开手册 Layout Guidelines，把要求抄成清单（一般为：输入电容贴 VIN/GND、SW 铜皮最小、反馈远离电感、EP 打过孔）。</p>
+<h3 id="73">7.3　按顺序摆放</h3>
+<ol>
+<li>连接器（贴板边，朝外）</li>
+<li>大件：芯片、电感、大电容</li>
+<li>去耦电容（贴电源脚）</li>
+<li>小件：电阻、分压、补偿</li>
+<li>摆放全部完成后再布线</li>
+</ol>
+<h3 id="74">7.4　三圈检查</h3>
+<pre><code>第一圈 功率环路：输入电容→开关脚→电感→输出电容，面积最小
+第二圈 去耦圈：每颗 IC 的电源脚旁 100nF，回流路径最短
+第三圈 接口圈：连接器、TVS 靠板边
+</code></pre>
+<h3 id="75">7.5　对照手册清单</h3>
+<p>逐条打勾，缺一条就调整。</p>
+<p><strong>完成标准</strong>：功率环路面积最小；每颗去耦电容贴脚；手册 Layout 要求全部满足。</p>
+<hr />
+<p><a id="c8"></a></p>
+<h2 id="8">8　布线</h2>
+<h3 id="81">8.1　先走功率</h3>
+<p>按 1oz 铜、1A ≈ 0.5mm 宽（保守）估线宽，先连：输入 → 芯片 → 电感 → 输出。</p>
+<h3 id="82">8.2　再走信号</h3>
+<p>反馈线从<strong>输出电容的安静点</strong>取，远离电感和 SW 节点，不要从电感下方穿过。</p>
+<h3 id="83">8.3　最后铺地</h3>
+<p>能铺整层就铺整层。必须分地时，两个地只在一点连接。</p>
+<h3 id="84">8.4　过孔</h3>
+<p>换层用 4~6 个 0.3mm 过孔并联（大电流），散热焊盘下打过孔阵列。</p>
+<h3 id="85-drc">8.5　跑 DRC</h3>
+<p>菜单「设计」→「检查」→ DRC，改到零错误。</p>
+<p><strong>完成标准</strong>：DRC 零错误；功率路径线宽够；地完整。</p>
+<hr />
+<p><a id="c9"></a></p>
+<h2 id="9">9　输出与下单</h2>
+<h3 id="_4">后面就不用怎么看了设计布局整个流程已经基本走完了</h3>
+<p>============================================================================================================================================================================================================================</p>
+<h3 id="_5">可以直接走到第十步</h3>
+<h3 id="91-bom">9.1　出 BOM</h3>
+<p>「制造」→ BOM，导出表格，核对位号、数量、规格。</p>
+<h3 id="92-gerber">9.2　出 Gerber</h3>
+<p>「制造」→ 导出 Gerber，生成压缩包。</p>
+<h3 id="93">9.3　下单参数</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>选择</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>层数</td>
+<td>2</td>
+</tr>
+<tr>
+<td>板厚</td>
+<td>1.6mm</td>
+</tr>
+<tr>
+<td>铜厚</td>
+<td>1oz</td>
+</tr>
+<tr>
+<td>表面处理</td>
+<td>喷锡</td>
+</tr>
+<tr>
+<td>数量</td>
+<td>5</td>
+</tr>
+<tr>
+<td>颜色</td>
+<td>绿</td>
+</tr>
+</tbody>
+</table>
+<h3 id="94">9.4　买元件</h3>
+<p>按 BOM 搜型号下单，<strong>每种多买 2~3 个</strong>。</p>
+<p><strong>完成标准</strong>：Gerber 已付印，元件已下单，两张单数量一致。</p>
+<hr />
+<p><a id="c10"></a></p>
+<h2 id="10">10　打样回来之后</h2>
+<h3 id="101">10.1　焊接顺序</h3>
+<p>电阻 → 电容 → 二极管 → 小芯片 → 大芯片 → 连接器。
+先只焊电源部分，测通再焊其余。</p>
+<h3 id="102">10.2　上电七步</h3>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>操作</th>
+<th>期望</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>不上电，量电源对地电阻</td>
+<td>几百欧以上，不是 0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>限流 0.1A，接 5V</td>
+<td>电流接近 0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>升到额定输入电压</td>
+<td>电流小，不跳限流</td>
+</tr>
+<tr>
+<td>4</td>
+<td>量 +5V</td>
+<td>4.9~5.1V</td>
+</tr>
+<tr>
+<td>5</td>
+<td>量 VCC</td>
+<td>3.2~3.4V</td>
+</tr>
+<tr>
+<td>6</td>
+<td>看指示灯</td>
+<td>对应级亮</td>
+</tr>
+<tr>
+<td>7</td>
+<td>接负载再看电压</td>
+<td>变化 &lt; 5%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>完成标准</strong>：七步全过。</p>
+<hr />
+<p><a id="ca"></a></p>
+<h2 id="a">附录 A　常用公式</h2>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>公式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分压</td>
+<td><code>Vout = Vin × R2/(R1+R2)</code></td>
+</tr>
+<tr>
+<td>Buck 输出（0.8V 基准）</td>
+<td><code>Vout = 0.8 × (1 + R1/R2)</code></td>
+</tr>
+<tr>
+<td>Buck 电感纹波</td>
+<td><code>ΔI = (Vin−Vout) × D / (L×f)</code>，<code>D = Vout/Vin</code></td>
+</tr>
+<tr>
+<td>启动电压</td>
+<td><code>Vstart = Vth × (1 + Rtop/Rbot)</code></td>
+</tr>
+<tr>
+<td>RC 时间常数</td>
+<td><code>τ = R×C</code></td>
+</tr>
+<tr>
+<td>LED 限流</td>
+<td><code>R = (V − Vf) / I</code></td>
+</tr>
+<tr>
+<td>线性稳压耗散</td>
+<td><code>P = (Vin−Vout) × I</code></td>
+</tr>
+<tr>
+<td>温升</td>
+<td><code>ΔT = P × θJA</code>（SOT-23-5 约 250°C/W）</td>
+</tr>
+<tr>
+<td>走线载流</td>
+<td>1oz 铜，约 <code>0.5A / 0.5mm</code> 宽</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><a id="cb"></a></p>
+<h2 id="b">附录 B　抄 / 查 / 改 一页速查</h2>
+<p><strong>拿到一颗新芯片</strong></p>
+<ol>
+<li>抄：手册 Typical Application 逐件搬</li>
+<li>查：Abs Max → Pin Functions → Design Requirements → 公式</li>
+<li>改：代工况 → 反算 → 换器件（耐压、电流、封装）</li>
+</ol>
+<p><strong>拿到一整页图</strong></p>
+<ol>
+<li>抄：分块 → 画方块图 → 逐块画通</li>
+<li>查：每块的分界器件是谁（谁把两个网络隔开）</li>
+<li>改：等效替换 → 合并或删除用不上的块</li>
+</ol>
+<p><strong>每个元件</strong></p>
+<ol>
+<li>能在手册里指出它的出处吗？</li>
+<li>能说出"不接会怎样"吗？</li>
+<li>能说出值是怎么算的吗？</li>
+</ol>
+<p>三问全过 → 绿；缺一条 → 黄；全不会 → 红。</p>
+<hr />
+<h1 id="pcb">PCB 入门路线图 + 检查清单</h1>
+<blockquote>
+<p>给零基础、以「抄板」起步的人。
+适用范围：2~4 层板、 电源 + MCU + 接口，不涉及高速数字 / 射频。
+版本 1.1</p>
+</blockquote>
+<hr />
+<h2 id="_6">〇、核心提要</h2>
+<p><strong>三句话</strong></p>
+<ol>
+<li><strong>PCB 设计是描述「谁和谁有关系」；它并不是画画。</strong> 原理图是网络的集合，PCB 是网络的物理实现。</li>
+<li><strong>新手 80% 的错误是「关系错」，并不是「算错」。</strong> 串并联搞反、网络名不一致、位号重复——比算错电阻值常见得多。</li>
+<li><strong>先让它工作，再让它好看，最后才让它可靠。</strong> 三件事分开做，别混在一起。</li>
+</ol>
+<p><strong>一条主线</strong></p>
+<pre><code>读图 → 网络清单 → 分块画 → ERC → 冻结 → 布局 → 布线 → DRC → 打样 → 限流上电 → 测点
+</code></pre>
+<p><strong>两套方法</strong></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>一句话</th>
+<th>回答的问题</th>
+<th>详见</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>抄板法</td>
+<td>分块 → 降级 → 对照 → 重建 → diff</td>
+<td>别人<strong>为什么</strong>这么做</td>
+<td>第二章</td>
+</tr>
+<tr>
+<td>手册法</td>
+<td>绝对最大值 → 引脚表 → 典型应用 → 设计条件 → 反算</td>
+<td>我<strong>该</strong>怎么做</td>
+<td>第三章</td>
+</tr>
+</tbody>
+</table>
+<p><strong>四张清单</strong>（画完一页就勾一遍）</p>
+<p>原理图自检 · 网络自检 · 封装自检 · 上电前自检 → 第八章</p>
+<p><strong>最容易翻车的四个地方</strong></p>
+<p><code>网络名不一致</code> · <code>串并联画反</code> · <code>漏去耦电容</code> · <code>上电不限流</code></p>
+<hr />
+<h2 id="_7">目录</h2>
+<table>
+<thead>
+<tr>
+<th>章</th>
+<th>内容</th>
+<th>什么时候看</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一</td>
+<td>六层台阶</td>
+<td>入门第一天，定位自己在哪一层</td>
+</tr>
+<tr>
+<td>二</td>
+<td>方法一：抄板学习法</td>
+<td>拿到一张别人的图时</td>
+</tr>
+<tr>
+<td>三</td>
+<td>方法二：数据手册画图法</td>
+<td>拿到一颗新芯片时</td>
+</tr>
+<tr>
+<td>四</td>
+<td>两法怎么配合</td>
+<td>决定学习顺序时</td>
+</tr>
+<tr>
+<td>五</td>
+<td>原理图四条铁律</td>
+<td>每次画原理图前</td>
+</tr>
+<tr>
+<td>六</td>
+<td>原理图 12 步工序</td>
+<td>每次画原理图时照着走</td>
+</tr>
+<tr>
+<td>七</td>
+<td>布局：先摆后布</td>
+<td>原理图冻结后</td>
+</tr>
+<tr>
+<td>八</td>
+<td>四张检查清单</td>
+<td>每一步画完 / 打样前</td>
+</tr>
+<tr>
+<td>九</td>
+<td>常用计算公式</td>
+<td>定参数时</td>
+</tr>
+<tr>
+<td>十</td>
+<td>从零到成品</td>
+<td>整体节奏</td>
+</tr>
+<tr>
+<td>十一</td>
+<td>新手最常犯的 6 个错</td>
+<td>打样前对照一遍</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_8">一、六层台阶</h2>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>目标</th>
+<th>标志性成果</th>
+<th>粗略用时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>跑通工具链</td>
+<td>画一个「LED + 电阻」，下单打样，焊好点亮</td>
+<td>3~7 天</td>
+</tr>
+<tr>
+<td>2</td>
+<td>读懂一张图</td>
+<td>能把一页原理图拆成功能块，画出电源树</td>
+<td>3~7 天</td>
+</tr>
+<tr>
+<td>3</td>
+<td>抄一页</td>
+<td>照抄一页电源，ERC 零错误</td>
+<td>2~4 周</td>
+</tr>
+<tr>
+<td>4</td>
+<td>按手册改</td>
+<td>会看典型应用图 + 用公式反算参数</td>
+<td>1~2 周</td>
+</tr>
+<tr>
+<td>5</td>
+<td>多页系统</td>
+<td>跨页网络、地规划、接口定义</td>
+<td>2~4 周</td>
+</tr>
+<tr>
+<td>6</td>
+<td>布局布线</td>
+<td>功率环路、地平面、去耦、热设计</td>
+<td>4 周+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>不要跳级。</strong> 第 1 层的「点亮一个 LED」看起来幼稚，但它让你一次性走完「画图 → 出 BOM → 下单 → 焊接 → 通电」的全流程，后面所有项目都是这个流程的放大版。</p>
+<hr />
+<h2 id="_9">二、方法一：抄板学习法</h2>
+<h3 id="_10">核心原则</h3>
+<blockquote>
+<p><strong>抄板要复现的是「设计意图 + 网络关系 + 关键参数」，不能照着线描。</strong></p>
+<p>照着线描一遍，你得到一张图。理解它为什么这么连，你得到一个能力。</p>
+</blockquote>
+<h3 id="_11">五步法</h3>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>动作</th>
+<th>产出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 <strong>分块</strong></td>
+<td>把整页切成 4~7 个功能块，画出电源树 / 信号树</td>
+<td>一张方块图</td>
+</tr>
+<tr>
+<td>2 <strong>降级</strong></td>
+<td>砍到「最小可用版」，先让它能工作</td>
+<td>一份精简 BOM</td>
+</tr>
+<tr>
+<td>3 <strong>对照</strong></td>
+<td>每个块问：它防什么？为什么是这个值？</td>
+<td>一页笔记</td>
+</tr>
+<tr>
+<td>4 <strong>重建</strong></td>
+<td>合上原图，自己画一遍</td>
+<td>你的版本</td>
+</tr>
+<tr>
+<td>5 <strong>diff</strong></td>
+<td>逐项对照原图，把差异分类</td>
+<td>差异表</td>
+</tr>
+</tbody>
+</table>
+<p><strong>第 2 步最关键。</strong> 新手最常见的死法是「想一次抄完」，结果卡在中途，既没成品也没学到东西。</p>
+<h3 id="5_1">差异分类表（第 5 步的产出）</h3>
+<p>把每个差异归到三类之一：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>判据</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>等效替代</strong></td>
+<td>换型号、换封装、值在同一量级</td>
+<td>不用管</td>
+</tr>
+<tr>
+<td><strong>参数差异</strong></td>
+<td>工况不同导致值该变（12V→24V）</td>
+<td>知道就行，或按公式重算</td>
+</tr>
+<tr>
+<td><strong>关系错误</strong></td>
+<td>串并联、网络名、极性</td>
+<td><strong>必须改</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="_12">判断「差异有没有影响」的三问</h3>
+<ol>
+<li><strong>改的是「功能」还是「参数」？</strong> 功能（拓扑、连接）必改；参数看裕量。</li>
+<li><strong>在「电流主干」还是「旁路」上？</strong> 主干上影响大，旁路上容错高。</li>
+<li><strong>是「保护 / 裕量」还是「必要工作条件」？</strong> 保护可以后加，条件必须满足。</li>
+</ol>
+<h3 id="_13">四条纪律</h3>
+<ol>
+<li><strong>抄关系不抄数字</strong> —— 值是为工况算的，工况变了就要变。</li>
+<li><strong>整块抄或整块删</strong> —— 最怕「删一半」，会留下幽灵网络。</li>
+<li><strong>网络名跟着器件走</strong> —— 删一个器件，看它两侧网络是否合并。</li>
+<li><strong>每抄一块，立刻 ERC</strong> —— 别攒到最后。</li>
+</ol>
+<h3 id="_14">常见失败模式</h3>
+<ul>
+<li>从最复杂的一页开始 → 卡住</li>
+<li>想一次抄完整页 → 画不完</li>
+<li>只抄不解释 → 改一个值就炸</li>
+<li>删一半留一半 → 幽灵网络</li>
+<li>抄了不适用工况的值 → 24V 系统抄了 12V 的参数</li>
+</ul>
+<hr />
+<h2 id="_15">三、方法二：数据手册画图法</h2>
+<h3 id="_16">核心原则</h3>
+<blockquote>
+<p><strong>手册是说明书，典型应用图是样题，Design Requirements 是题目条件。</strong></p>
+<p><strong>抄样题之前，先看题目条件对不对得上。</strong></p>
+</blockquote>
+<h3 id="_17">五步法</h3>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>看什么</th>
+<th>拿到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 <strong>绝对最大值</strong></td>
+<td>Absolute Maximum Ratings</td>
+<td>什么会炸（先划红线）</td>
+</tr>
+<tr>
+<td>2 <strong>引脚表</strong></td>
+<td>Pin Configuration and Functions</td>
+<td>每个脚必须接什么（黑盒思维）</td>
+</tr>
+<tr>
+<td>3 <strong>典型应用图</strong></td>
+<td>Typical Application</td>
+<td>完整的连接关系（串 / 并）</td>
+</tr>
+<tr>
+<td>4 <strong>设计条件</strong></td>
+<td>Design Requirements</td>
+<td>这张图是给 Vin / Vout / Iout / fsw 多少设计的</td>
+</tr>
+<tr>
+<td>5 <strong>反算</strong></td>
+<td>Detailed Design Procedure</td>
+<td>把你的工况代进公式，改掉不合适的值</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_18">引脚分三类，问题不同</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>例子</th>
+<th>你要问的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>功率脚</strong></td>
+<td>VIN、SW、GND、EP</td>
+<td>电流走哪、铜要多宽、地怎么回</td>
+</tr>
+<tr>
+<td><strong>必须挂件的脚</strong></td>
+<td>BOOT、RT、COMP、FB、EN</td>
+<td>挂什么、串还是并、值怎么定</td>
+</tr>
+<tr>
+<td><strong>控制 / 状态脚</strong></td>
+<td>PG、SS、SYNC、NC</td>
+<td>要不要接、悬空还是上拉</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>功率级的「串并联」只能从典型应用图得到，引脚表给不了。</strong>
+这就是「只看了引脚表就画」必翻车的根本原因。</p>
+</blockquote>
+<h3 id="_19">四个必验公式</h3>
+<table>
+<thead>
+<tr>
+<th>验什么</th>
+<th>公式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输出电压</td>
+<td><code>Vout = Vref × (1 + R1/R2)</code></td>
+</tr>
+<tr>
+<td>开关频率</td>
+<td>查手册给定值（如 400kHz ↔ 243kΩ）</td>
+</tr>
+<tr>
+<td>电感纹波</td>
+<td><code>ΔI = (Vin−Vout) × D / (L×f)</code></td>
+</tr>
+<tr>
+<td>启动电压</td>
+<td><code>Vstart = Vth × (1 + Rtop/Rbot)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="_20">三条纪律</h3>
+<ol>
+<li><strong>抄图前先看「题目条件」</strong> —— 典型应用图是给特定工况的，你的工况未必一样。</li>
+<li><strong>控制脚照抄，功率级看拓扑</strong> —— 补偿网络（COMP）不要自己改值，那是厂商算好的。</li>
+<li><strong>EP 和散热不能省</strong> —— 散热焊盘不接地、不打过孔，满载必过热保护。</li>
+</ol>
+<h3 id="_21">常见失败模式</h3>
+<ul>
+<li>只看引脚表就画功率级 → 二极管串在电感后</li>
+<li>不看 Design Requirements → 24V 抄了 12V 的 UVLO</li>
+<li>自己改补偿网络 → 环路振荡</li>
+<li>忘记 EP / NC 脚 → ERC 报错或散热不良</li>
+<li>电感只抄电感量，不看饱和电流 → 大电流时饱和</li>
+</ul>
+<hr />
+<h2 id="_22">四、两法怎么配合</h2>
+<p>它们是<strong>一个闭环的两半</strong>：</p>
+<pre><code>    数据手册 ──正推──► 你的电路 ──对比──► 别人的成品
+        ▲                                    │
+        └────────── 从差异里学 ◄─────────────┘
+</code></pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>抄板学习法</th>
+<th>手册画图法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入</td>
+<td>别人的成品图 / 实物板</td>
+<td>芯片数据手册</td>
+</tr>
+<tr>
+<td>回答的问题</td>
+<td>这块电路<strong>为什么存在</strong></td>
+<td>我<strong>该怎么接</strong></td>
+</tr>
+<tr>
+<td>核心动作</td>
+<td>分块、降级、对照</td>
+<td>引脚表、典型应用、反算</td>
+</tr>
+<tr>
+<td>产出</td>
+<td>能工作的最小版 + 设计意图</td>
+<td>参数正确的电路</td>
+</tr>
+<tr>
+<td>主要风险</td>
+<td>抄到错误 / 抄了不适用工况</td>
+<td>没模型、选错芯片</td>
+</tr>
+</tbody>
+</table>
+<p><strong>最佳顺序</strong></p>
+<ol>
+<li>先用<strong>手册法</strong>把一块画通（有标准答案，不会跑偏）</li>
+<li>再用<strong>抄板法</strong>对照成品（看别人怎么做工程化处理）</li>
+<li>差异用<strong>三问</strong>判断该不该跟</li>
+</ol>
+<blockquote>
+<p><strong>抄板法教你「看懂别人为什么这么做」，手册法教你「自己该怎么做」。</strong>
+前者给 baseline，后者给自由度。只会抄，换个芯片就废；只会查手册，做出来的东西不可靠。</p>
+</blockquote>
+<hr />
+<h2 id="_23">五、原理图四条铁律</h2>
+<h3 id="1_1">铁律 1：先定网络，再放器件</h3>
+<p>不要打开 EDA 就拖电阻。先在纸上写：</p>
+<pre><code>网络名 | 电压 | 最大电流 | 从哪来 | 到哪去
+</code></pre>
+<p>网络清单是施工图，器件只是往网络里填的东西。</p>
+<h3 id="2_1">铁律 2：引脚表管「接什么」，典型应用图管「怎么连」</h3>
+<table>
+<thead>
+<tr>
+<th>来源</th>
+<th>能告诉你</th>
+<th>不能告诉你</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手册 · Pin Functions</td>
+<td>这个脚要接电阻 / 电容 / 地</td>
+<td>串还是并、接哪一端</td>
+</tr>
+<tr>
+<td>手册 · Typical Application</td>
+<td>完整的连接关系</td>
+<td>为什么是这个值</td>
+</tr>
+<tr>
+<td>手册 · Design Requirements</td>
+<td>这张图是给什么工况设计的</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3_1">铁律 3：参数用公式验，不要抄数字</h3>
+<p>抄来的值是「为某个输入 / 输出 / 频率」算的。换个工况就要重算。</p>
+<h3 id="4_1">铁律 4：网络名 = 电气节点</h3>
+<blockquote>
+<p><strong>一个网络名存在的理由，是它两侧有器件把它和别的网络隔开。</strong></p>
+</blockquote>
+<ul>
+<li>删掉分隔器件 → 两个网络合并 → 名字也只能留一个</li>
+<li>同一根线上放两个名字 → 冲突 / 孤立网络</li>
+<li>同一个网络在两地用不同名字 → 不通</li>
+</ul>
+<hr />
+<h2 id="12_1">六、原理图 12 步工序</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>动作</th>
+<th>产出</th>
+<th>自检</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>建工程、建页、图框标题栏</td>
+<td>空白页</td>
+<td>图纸尺寸、页码</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>写网络清单</strong></td>
+<td>一张表</td>
+<td>每个电源网都有源和负载</td>
+</tr>
+<tr>
+<td>3</td>
+<td>放电源 / 地符号（骨架）</td>
+<td>5~8 个符号</td>
+<td>方向统一（电源朝上、地朝下）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>按功能块画，一块一块来</td>
+<td>分块</td>
+<td>每块画完立刻 ERC</td>
+</tr>
+<tr>
+<td>5</td>
+<td>网络命名</td>
+<td>网表</td>
+<td>没有 <code>NetC1_1</code> 这种自动名</td>
+</tr>
+<tr>
+<td>6</td>
+<td>跨页网络用端口</td>
+<td>端口符号</td>
+<td>名字全板一致</td>
+</tr>
+<tr>
+<td>7</td>
+<td>指定封装（每个器件）</td>
+<td>BOM</td>
+<td>封装与实物尺寸对</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ERC</td>
+<td>报告</td>
+<td>0 错误</td>
+</tr>
+<tr>
+<td>9</td>
+<td>网络清单复核（人工）</td>
+<td>—</td>
+<td>每个网络上的器件对得上</td>
+</tr>
+<tr>
+<td>10</td>
+<td>位号检查</td>
+<td>—</td>
+<td>无重复、无空缺</td>
+</tr>
+<tr>
+<td>11</td>
+<td>出 BOM / 网表 / PDF</td>
+<td>归档</td>
+<td>器件数与图一致</td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>冻结</strong></td>
+<td>版本号</td>
+<td>之后只改 PCB 不改原理图</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_24">七、布局：先摆后布</h2>
+<h3 id="_25">摆放顺序（不要边摆边布）</h3>
+<ol>
+<li><strong>连接器</strong>（贴板边，方向朝外）</li>
+<li><strong>大件</strong>：IC、电感、电解电容、大功率器件</li>
+<li><strong>去耦电容</strong>（贴 IC 电源脚）</li>
+<li><strong>小件</strong>：电阻、反馈分压、补偿网络</li>
+<li><strong>才开始布线</strong></li>
+</ol>
+<h3 id="_26">三圈法</h3>
+<pre><code>第一圈：功率环路   —— 输入电容 → 开关管 → 电感 → 输出电容，面积越小越好
+第二圈：去耦圈     —— 每颗 IC 的 VDD 旁一颗 100nF，回流路径越短越好
+第三圈：接口圈     —— 连接器、TVS、共模电感，靠板边，别让噪声进板内
+</code></pre>
+<h3 id="8_1">8 条铁律</h3>
+<ol>
+<li><strong>功率环路面积最小</strong>（开关电源布局第一原则）</li>
+<li><strong>SW 节点铜皮要小</strong>，不要铺大面积（最强干扰源）</li>
+<li><strong>反馈（FB）从输出电容的安静点取</strong>，远离 SW 和电感，不要从电感下方穿过</li>
+<li><strong>地要整</strong>：能铺整层就铺整层；必须分割时，只在一点连接（0Ω / 磁珠 / 单点过孔）</li>
+<li><strong>大电流</strong>：1oz 铜，1A ≈ 0.5mm 线宽（保守）；换层用 4~6 个 0.3mm 过孔并联</li>
+<li><strong>晶振、复位、ADC 参考</strong>：远离 DC-DC 和电机线，下方不要走线</li>
+<li><strong>散热焊盘（EP）</strong>：打过孔阵列到地铜，否则芯片过热保护</li>
+<li><strong>丝印</strong>：极性、1 脚、连接器功能都标上，三个月后你会感谢自己</li>
+</ol>
+<hr />
+<h2 id="_27">八、四张检查清单</h2>
+<h3 id="81_1">8.1 原理图自检</h3>
+<ul>
+<li>[ ] 每个 IC 的电源脚都有去耦电容</li>
+<li>[ ] 每个 IC 的 NC 脚都打了「不连接」标记</li>
+<li>[ ] 上拉 / 下拉没有漏（复位、BOOT、使能）</li>
+<li>[ ] 分压电阻的比值算过，不是估的</li>
+<li>[ ] 极性器件方向正确（二极管、电解电容、LED）</li>
+<li>[ ] MOS 的 D / S / G 没接反</li>
+<li>[ ] 存储型器件（EEPROM / Flash）的 WP、HOLD 有处理</li>
+<li>[ ] 没有悬空的控制脚</li>
+</ul>
+<h3 id="82_1">8.2 网络自检</h3>
+<ul>
+<li>[ ] 全局网络（电源 / 地）全板同名</li>
+<li>[ ] 没有「一根线两个名字」</li>
+<li>[ ] 没有「一个名字两个不连通的区域」</li>
+<li>[ ] 每个网络至少两个端点</li>
+<li>[ ] 跨页网络在每一页都有端口</li>
+<li>[ ] 没有残留的自动网络名</li>
+</ul>
+<h3 id="83_1">8.3 封装自检</h3>
+<ul>
+<li>[ ] 每个器件都有封装（不是 <code>--</code>）</li>
+<li>[ ] 封装尺寸与实物一致（0603 / 0805、SOT-23 / SOT-23-5、SMA / SMB）</li>
+<li>[ ] 极性器件封装有极性标记</li>
+<li>[ ] 连接器封装与实物引脚数、间距一致</li>
+<li>[ ] IC 的 1 脚方向与丝印一致</li>
+<li>[ ] 散热焊盘的尺寸和过孔符合数据手册</li>
+</ul>
+<h3 id="84_1">8.4 上电前自检</h3>
+<ul>
+<li>[ ] 电源对地阻抗正常（不是 0Ω，也不是无穷大）</li>
+<li>[ ] 没有明显短路（放大镜看锡渣）</li>
+<li>[ ] 极性器件方向再看一遍</li>
+<li>[ ] 用<strong>限流电源</strong>上电，从低压开始</li>
+<li>[ ] 先测电压，再加负载</li>
+<li>[ ] 摸一下芯片温度（烫手立刻断电）</li>
+<li>[ ] 示波器看开关节点波形（振铃、过冲）</li>
+<li>[ ] 满载跑 10 分钟，看温升</li>
+</ul>
+<hr />
+<h2 id="_28">九、常用计算公式</h2>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>公式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分压</td>
+<td><code>Vout = Vin × R2/(R1+R2)</code></td>
+</tr>
+<tr>
+<td>Buck 输出（0.8V 基准）</td>
+<td><code>Vout = 0.8 × (1 + R1/R2)</code></td>
+</tr>
+<tr>
+<td>Buck 电感纹波</td>
+<td><code>ΔI = (Vin−Vout) × D / (L × f)</code>，<code>D = Vout/Vin</code></td>
+</tr>
+<tr>
+<td>UVLO 启动电压</td>
+<td><code>Vstart = 1.2 × (1 + Rtop/Rbot)</code></td>
+</tr>
+<tr>
+<td>RC 时间常数</td>
+<td><code>τ = R × C</code>，3τ ≈ 稳定</td>
+</tr>
+<tr>
+<td>LC 谐振</td>
+<td><code>f = 1/(2π√(LC))</code></td>
+</tr>
+<tr>
+<td>LED 限流</td>
+<td><code>R = (V − Vf) / I</code></td>
+</tr>
+<tr>
+<td>线性稳压耗散</td>
+<td><code>P = (Vin − Vout) × I</code></td>
+</tr>
+<tr>
+<td>温升估算</td>
+<td><code>ΔT = P × θJA</code>（SOT-23-5 约 250°C/W）</td>
+</tr>
+<tr>
+<td>走线载流（1oz，10°C 温升）</td>
+<td>约 <code>0.5A / 0.5mm</code> 宽（保守）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_29">十、从零到成品</h2>
+<pre><code>读图 → 网络清单 → 分块画 → ERC → 网络复核 → 封装 → 冻结
+   → 布局（先摆后布）→ 布线 → DRC → 出 Gerber
+   → 打样 5 片 → 限流上电 → 测点 → 加负载 → 老化
+</code></pre>
+<p><strong>每个箭头都是一次「停下来检查」的机会。</strong> 跳过检查，后面会花十倍时间找问题。</p>
+<hr />
+<h2 id="6_1">十一、新手最常犯的 6 个错</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>错误</th>
+<th>后果</th>
+<th>怎么防</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>网络名不一致（GND / GND_P）</td>
+<td>板子不工作，且极难查</td>
+<td>画完 ERC + 高亮网络</td>
+</tr>
+<tr>
+<td>2</td>
+<td>把串联 / 并联画反</td>
+<td>直接烧器件</td>
+<td>问「电流是否穿过它」</td>
+</tr>
+<tr>
+<td>3</td>
+<td>漏去耦电容</td>
+<td>随机死机、复位</td>
+<td>清单逐脚核对</td>
+</tr>
+<tr>
+<td>4</td>
+<td>封装选错</td>
+<td>器件焊不上</td>
+<td>打样前量实物</td>
+</tr>
+<tr>
+<td>5</td>
+<td>位号重复</td>
+<td>BOM 少件，板子少焊</td>
+<td>出 BOM 前查重</td>
+</tr>
+<tr>
+<td>6</td>
+<td>上电不限流</td>
+<td>一短路全烧</td>
+<td>可调电源限流 0.1~0.3A</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>适用于「抄板入门」路径 · 配合实物板与数据手册使用</em></p>
+<hr />
+<h1 id="2-01">第 2 篇 01　指标与方案</h1>
+<blockquote>
+<p>先定“做到什么程度”，再决定“用什么做”。这一章不画图，只把目标、方案和验收标准定下来。</p>
+</blockquote>
+<h2 id="11_1">1.1　题目拆解</h2>
+<p>要做的是一台<strong>简易双通道测量仪</strong>：</p>
+<ul>
+<li>电压通道：测 0–30 V 直流；</li>
+<li>频率通道：测 1 kHz–1 MHz 的方波/正弦/三角；</li>
+<li>两个输入端子<strong>必须共地</strong>；</li>
+<li>一块屏幕显示，按键切换模式；</li>
+<li>先用洞洞板/PCB 验证，再定版。</li>
+</ul>
+<p>这个题目覆盖了电赛仪器仪表题的核心链路：</p>
+<pre><code>信号调理 → 采集/计数 → 处理 → 显示
+</code></pre>
+<h2 id="12_2">1.2　指标表</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>目标值</th>
+<th>测试条件</th>
+<th>验证方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>电压量程</td>
+<td>0–30 V DC</td>
+<td>直流</td>
+<td>可调电源 + 万用表，全量程取点</td>
+</tr>
+<tr>
+<td>电压分辨率</td>
+<td>约 10 mV（校准后）</td>
+<td>12 位 ADC + 平均</td>
+<td>看最小可分辨变化</td>
+</tr>
+<tr>
+<td>电压精度</td>
+<td>±(0.5% 读数 + 2 字)</td>
+<td>25 °C，两点校准后</td>
+<td>0–30 V 取 5–9 点</td>
+</tr>
+<tr>
+<td>电压输入阻抗</td>
+<td>约 110 kΩ</td>
+<td>直流</td>
+<td>分压电阻决定</td>
+</tr>
+<tr>
+<td>频率范围</td>
+<td>1 kHz–1 MHz</td>
+<td>方波/正弦/三角</td>
+<td>信号源</td>
+</tr>
+<tr>
+<td>频率幅度</td>
+<td>0.1–5 Vpp（设计目标）</td>
+<td>AC 耦合</td>
+<td>信号源 + 衰减器</td>
+</tr>
+<tr>
+<td>频率精度</td>
+<td>±(0.01% + 1 字)</td>
+<td>校准后</td>
+<td>与信号源比对</td>
+</tr>
+<tr>
+<td>刷新率</td>
+<td>≥ 2 次/秒</td>
+<td>双通道同屏</td>
+<td>秒表/示波器</td>
+</tr>
+<tr>
+<td>显示</td>
+<td>0.96 寸 I²C OLED（128×64）</td>
+<td>—</td>
+<td>4 针</td>
+</tr>
+<tr>
+<td>按键</td>
+<td>MODE / ACTION / RESET</td>
+<td>—</td>
+<td>2+1 个</td>
+</tr>
+<tr>
+<td>供电</td>
+<td>5 V（DC-005），板内 3.3 V</td>
+<td>—</td>
+<td>LDO</td>
+</tr>
+<tr>
+<td>板子尺寸</td>
+<td>70 × 50 mm</td>
+<td>2 层，1.6 mm</td>
+<td>立创 EDA</td>
+</tr>
+<tr>
+<td>调试接口</td>
+<td>SWD + UART（4P）</td>
+<td>—</td>
+<td>ST-Link + USB-TTL</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>这些指标不是一开始就全部定死的。第一版先按“能测、能显示、能校准”做，精度指标在实测后再收紧。</p>
+</blockquote>
+<h2 id="13_1">1.3　关键方案选择</h2>
+<h3 id="stm32f103c8t6">主控：STM32F103C8T6</h3>
+<table>
+<thead>
+<tr>
+<th>候选</th>
+<th>优点</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>F103C8T6（选它）</strong></td>
+<td>72 MHz、12 位 ADC、TIM2 是 32 位、5 V 容忍、LQFP48 手焊可行、资料多、便宜</td>
+<td>无独立 VREF+、没有内置运放/比较器</td>
+</tr>
+<tr>
+<td>STM32G431</td>
+<td>170 MHz、12 位 4 Msps、内置运放/比较器/DAC、带 VREF+</td>
+<td>3.3 V 非 5 V 容忍、配置复杂、贵</td>
+</tr>
+<tr>
+<td>STM32F407</td>
+<td>168 MHz、资源多</td>
+<td>LQFP100 手焊难、功耗大、对本项目过剩</td>
+</tr>
+</tbody>
+</table>
+<p>选 F103 的理由：</p>
+<ul>
+<li>电压通道 12 位够用，靠校准；</li>
+<li>频率通道需要 32 位定时器——F103 的 TIM2 正好是 32 位；</li>
+<li>5 V 容忍让前端设计更省心（虽然本项目前端都在 3.3 V）；</li>
+<li>LQFP48 0.5 mm 间距，拖焊可完成；</li>
+<li>资料多，遇到问题查得到。</li>
+</ul>
+<blockquote>
+<p>如果以后想“更专业”，G431 是自然的升级；但第一版先把测量链路做扎实。</p>
+</blockquote>
+<h3 id="096-i2c-oled">显示：0.96 寸 I²C OLED</h3>
+<table>
+<thead>
+<tr>
+<th>候选</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0.96 寸 I²C OLED（选它）</strong></td>
+<td>4 针、3.3 V、1 KB 帧缓冲、驱动简单</td>
+</tr>
+<tr>
+<td>2.42 寸 I²C OLED</td>
+<td>同样的驱动，只是更大；可作为外壳升级</td>
+</tr>
+<tr>
+<td>2.4 寸 SPI TFT</td>
+<td>彩色、能画曲线，但 F103C8 只有 20 KB RAM，不能整屏帧缓冲，固件工作量大</td>
+</tr>
+<tr>
+<td>墨水屏</td>
+<td>刷新太慢（0.3–2 s），不适合实时读数</td>
+</tr>
+<tr>
+<td>LCD1602/2004</td>
+<td>字符少、信息密度低</td>
+</tr>
+</tbody>
+</table>
+<p>选 OLED 的核心理由：<strong>I²C 两根线，固件只用 1 KB 帧缓冲，最快能跑通。</strong></p>
+<h3 id="_30">电压通道：分压 + 跟随 + 钳位</h3>
+<pre><code>VIN → R2 100k/R4 10k 分压 → C5 100nF → D3 钳位 → U3 跟随 → R3 1k → C6 100nF → D2 钳位 → PA1
+</code></pre>
+<ul>
+<li>为什么分压：30 V 直接进 3.3 V ADC 会烧；</li>
+<li>为什么加跟随：分压的戴维南电阻约 9.09 kΩ，ADC 采样和引脚漏电流会拉低它；</li>
+<li>为什么用 MCP6002 不用 LM358：LM358 在 3.3 V 下共模只到约 1.8 V，信号 2.727 V 超范围；</li>
+<li>为什么两级钳位：D3 保护运放输入，D2 保护 ADC 引脚。</li>
+</ul>
+<h3 id="_31">频率通道：隔直 + 偏置 + 比较器 + 迟滞</h3>
+<pre><code>FIN → C9 100nF → R8 1k → IN+（R7/R11 偏置 1.65 V、R9 反馈、D4 钳位）→ U4 TLV3201 → R12 100Ω → PA0
+</code></pre>
+<ul>
+<li>为什么隔直：信号源可能有直流偏置；</li>
+<li>为什么偏置到 1.65 V：单电源比较器只能处理正电压；</li>
+<li>为什么用比较器不用 74HC14：3.3 V 下 74HC14 迟滞约 0.5 V，1 Vpp 信号最坏情况跨不过；TLV3201 可以自己设约 32 mV 迟滞；</li>
+<li>为什么不用 LM393：1 MHz 时 LM393 的传播延迟（约 1.3 µs）已经接近一个周期，边沿会失真。</li>
+</ul>
+<h3 id="5-v-33-v">电源：5 V → 3.3 V</h3>
+<ul>
+<li>5 V 从 DC-005 进来，SS34 防反接；</li>
+<li>AMS1117-3.3 稳到 3.3 V；</li>
+<li>输入 10 µF + 100 nF，输出 22 µF（电解，保证 ESR）+ 100 nF；</li>
+<li>板内 3.3 V 供给 MCU、OLED、运放、比较器；</li>
+<li>不引入 5 V 模拟电源，不引入负电源。</li>
+</ul>
+<h3 id="4-uart-usb">调试接口：先保留 4 针 UART，不板载 USB</h3>
+<ul>
+<li>SWD 4P 用于下载/调试；</li>
+<li>UART 4P 外接 CH340 模块，用于串口打印/校准；</li>
+<li>不在第一版加 CH340 + USB 座：增加焊接难度和 VBUS 防倒灌设计，但对测量精度没有帮助。等 v2 再升级“一根 USB 线”。</li>
+</ul>
+<h2 id="14_1">1.4　误差预算（先算，再画）</h2>
+<h3 id="_32">电压通道</h3>
+<table>
+<thead>
+<tr>
+<th>误差源</th>
+<th>量级</th>
+<th>处理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分压电阻 1%</td>
+<td>比例误差最多约 ±2%</td>
+<td>两点校准</td>
+</tr>
+<tr>
+<td>VDDA 基准</td>
+<td>LDO 精度 + 温漂</td>
+<td>用 Vrefint 或校准；F103C8 无独立 VREF+</td>
+</tr>
+<tr>
+<td>运放失调（MCP6002）</td>
+<td>约 3.5–4.5 mV 最大（以所用型号手册为准），折算到输入约 38.5–49.5 mV</td>
+<td>校准（固定失调）；温漂约 2.7 µV/°C</td>
+</tr>
+<tr>
+<td>ADC 量化</td>
+<td>3.3 V/4096 × 11 ≈ 8.86 mV/LSB</td>
+<td>16 次平均 + 校准</td>
+</tr>
+<tr>
+<td>ADC 非线性/噪声</td>
+<td>若干 LSB</td>
+<td>取多点、平均、滤波</td>
+</tr>
+<tr>
+<td>0 V 附近</td>
+<td>运放输出最低约 5–20 mV，折算到输入约 55–220 mV</td>
+<td>零点单独校准或换更轨到轨的运放</td>
+</tr>
+</tbody>
+</table>
+<p>结论：<strong>校准后常温做到 ±0.5% 是现实的</strong>；0 V 附近要单独处理。</p>
+<h3 id="_33">频率通道</h3>
+<table>
+<thead>
+<tr>
+<th>误差源</th>
+<th>量级</th>
+<th>处理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>晶振初始误差</td>
+<td>±30 ppm（TXC 8 MHz，CL=18 pF）</td>
+<td>校准系数</td>
+</tr>
+<tr>
+<td>晶振温漂</td>
+<td>±30 ppm（−20~+70 °C）</td>
+<td>室温使用；必要时 TCXO</td>
+</tr>
+<tr>
+<td>晶振老化</td>
+<td>±3 ppm/年</td>
+<td>可忽略</td>
+</tr>
+<tr>
+<td>负载电容/杂散</td>
+<td>几十 ppm 量级</td>
+<td>C12/C13 用 27 pF C0G；实测微调</td>
+</tr>
+<tr>
+<td>比较器迟滞</td>
+<td>32 mV（约 1.65 V ± 16 mV）</td>
+<td>决定最小可测幅度，不影响频率计数</td>
+</tr>
+<tr>
+<td>计数闸门/量化</td>
+<td>与算法有关</td>
+<td>周期法/计数法分段，见第 14 章</td>
+</tr>
+<tr>
+<td>比较器传播延迟</td>
+<td>40 ns（TLV3201）</td>
+<td>1 MHz 半周期 500 ns，足够</td>
+</tr>
+</tbody>
+</table>
+<p>结论：<strong>1 MHz 下 ±0.01% 是现实的</strong>（晶振决定的 30–60 ppm 是主要误差）。</p>
+<h2 id="15">1.5　验收标准</h2>
+<p>硬件（本章的“完成”）：</p>
+<ul>
+<li>原理图/PCB 与网表一致；</li>
+<li>DRC 0 error；</li>
+<li>上电 3.3 V 正常，MCU 能连上 SWD；</li>
+<li>电压通道：输入 0–30 V 时抽头 0–2.727 V，ADC 读到合理值；</li>
+<li>频率通道：1 kHz/1 MHz 输入时，比较器输出干净方波。</li>
+</ul>
+<p>系统（第 14 章再完成）：</p>
+<ul>
+<li>电压测 9 点，误差在指标内；</li>
+<li>频率测 1 kHz/10 kHz/100 kHz/1 MHz，误差在指标内；</li>
+<li>校准参数掉电保存；</li>
+<li>有测试记录。</li>
+</ul>
+<h2 id="16">1.6　不要做的事（第一版）</h2>
+<ul>
+<li>不要上 TFT/墨水屏；</li>
+<li>不要板载 USB；</li>
+<li>不要加负电源；</li>
+<li>不要一开始就追求 0.1% 或 1 ppm；</li>
+<li>不要为了“看起来专业”换更贵的 MCU。</li>
+</ul>
+<p>先把“分压→跟随→ADC”和“隔直→偏置→比较→定时器”两条链路跑通，再谈升级。</p>
+<hr />
+<p>下一章：<a href="第2篇_双通道测量仪实战/02_框图_电源树_引脚.md">系统框图、电源树、引脚分配</a></p>
+<hr />
+<h1 id="2-02">第 2 篇 02　系统框图、电源树、引脚分配</h1>
+<blockquote>
+<p>画原理图之前，先把“有哪些块、谁给谁供电、每个脚干什么”写清楚。这一步错了，后面全返工。</p>
+</blockquote>
+<h2 id="21_1">2.1　系统框图</h2>
+<pre><code>                    ┌──────────────────────────────────────────┐
+   VIN 0–30 V ──────┤ U2.1  R2/R4 分压  C5  D3  U3 跟随  R3  C6  D2  U5.11 (PA1) │
+                    └──────────────────────────────────────────┘
+                    ┌──────────────────────────────────────────┐
+   FIN 1k–1M  ──────┤ U2.3  C9  R8  R7/R11 偏置  R9 反馈  D4  U4 比较  R12  C14   U5.10 (PA0) │
+                    └──────────────────────────────────────────┘
+
+   DC-005 5 V ── D1 ── U1 AMS1117-3.3 ── +3V3 ── U5 / U3 / U4 / H1 / H2 / H3 / LED
+                     │
+                    C1/C2 输入，C3/C4 输出
+
+   U5 (STM32F103C8T6) ── I²C1 (PB6/PB7) ── H3 ── OLED1 (0.96&quot; 4P)
+                     ├── PB0/PB1 ── SW2/SW3 ── 2 个 6×6 按键
+                     ├── PC13 ── R5 ── LED2（状态灯）
+                     ├── PA13/PA14 ── H1（SWD）
+                     ├── PA9/PA10 ── H2（UART）
+                     └── BOOT0/BOOT1/NRST ── H4 / R15 / R16 / SW1 / C15
+</code></pre>
+<p>每一个方块只做一件事，输入→输出一句话能说清：</p>
+<table>
+<thead>
+<tr>
+<th>块</th>
+<th>把什么变成什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>电源</td>
+<td>5 V → 3.3 V</td>
+</tr>
+<tr>
+<td>电压通道</td>
+<td>0–30 V → 0–2.727 V → ADC</td>
+</tr>
+<tr>
+<td>频率通道</td>
+<td>任意波形 → 0/3.3 V 方波 → 定时器</td>
+</tr>
+<tr>
+<td>MCU</td>
+<td>模拟/数字 → 数值</td>
+</tr>
+<tr>
+<td>HMI</td>
+<td>数值 → 屏幕/按键</td>
+</tr>
+<tr>
+<td>调试</td>
+<td>SWD/UART</td>
+</tr>
+</tbody>
+</table>
+<h2 id="22_1">2.2　电源树</h2>
+<pre><code>DC-005 (J1) ─ 5 V ─ D1 SS34 ─ +5V_IN ─ U1 AMS1117-3.3 ─ +3V3
+                              │                         │
+                           C1 10µF                   C3 22µF
+                           C2 100nF                  C4 100nF
+                                                         │
+                        ┌──────────────┬──────────────┬──┴───────────┐
+                        U5 (VDD/VDDA)  U3 运放        U4 比较器      H1/H2/H3/LED
+</code></pre>
+<ul>
+<li>5 V 输入：DC-005，5.5×2.1；</li>
+<li>防反接：SS34（0.4 V 压降）；</li>
+<li>3.3 V：AMS1117-3.3，输出电容 22 µF 电解 + 100 nF；</li>
+<li>3.3 V 负载预算：MCU 约 30 mA + OLED 约 20 mA + 运放/比较器 &lt;1 mA + LED 约 2 mA ≈ 55 mA；</li>
+<li>LDO 耗散：<code>(5 − 0.4 − 3.3) × 0.055 ≈ 7 mW</code>，SOT-223 不用散热片也够。</li>
+</ul>
+<blockquote>
+<p>注意：5 V 经 D1 后约 4.6 V，LDO 的 dropout 约 1.1 V，余量约 1.3 V。如果输入掉到 4.7 V 以下，3.3 V 可能跟着掉。</p>
+</blockquote>
+<h3 id="33-v">3.3 V 去耦分配</h3>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>电容</th>
+<th>数量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5 V 输入</td>
+<td>C1 10 µF + C2 100 nF</td>
+<td>1+1</td>
+</tr>
+<tr>
+<td>LDO 输出</td>
+<td>C3 22 µF + C4 100 nF</td>
+<td>1+1</td>
+</tr>
+<tr>
+<td>MCU VDD_1/2/3、VBAT</td>
+<td>C7/C8/C11/C19 100 nF + C18 10 µF</td>
+<td>4+1</td>
+</tr>
+<tr>
+<td>运放 U3 VDD</td>
+<td>C20 100 nF</td>
+<td>1</td>
+</tr>
+<tr>
+<td>比较器 U4 V+</td>
+<td>C21 100 nF</td>
+<td>1</td>
+</tr>
+<tr>
+<td>MCU VDDA</td>
+<td>R13 10Ω + C22 100 nF + C23 1 µF</td>
+<td>1+1+1</td>
+</tr>
+<tr>
+<td>晶振负载</td>
+<td>C12/C13 27 pF</td>
+<td>2</td>
+</tr>
+<tr>
+<td>NRST</td>
+<td>C15 100 nF</td>
+<td>1</td>
+</tr>
+<tr>
+<td>按键消抖</td>
+<td>C16/C17 100 nF</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<h2 id="23_1">2.3　引脚分配</h2>
+<h3 id="mcu">MCU 固定脚（不能选）</h3>
+<table>
+<thead>
+<tr>
+<th>脚</th>
+<th>名称</th>
+<th>接什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>VBAT</td>
+<td>+3V3，C19 100 nF</td>
+</tr>
+<tr>
+<td>8</td>
+<td>VSSA</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>9</td>
+<td>VDDA</td>
+<td>R13 10Ω → +3V3；C22 100 nF + C23 1 µF</td>
+</tr>
+<tr>
+<td>23/35/47</td>
+<td>VSS_1/2/3</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>24/36/48</td>
+<td>VDD_1/2/3</td>
+<td>+3V3，各一颗 100 nF</td>
+</tr>
+<tr>
+<td>5</td>
+<td>PD0/OSC_IN</td>
+<td>U6 + C13 27 pF</td>
+</tr>
+<tr>
+<td>6</td>
+<td>PD1/OSC_OUT</td>
+<td>U6 + C12 27 pF</td>
+</tr>
+<tr>
+<td>7</td>
+<td>NRST</td>
+<td>R14 10k、C15 100 nF、SW1</td>
+</tr>
+<tr>
+<td>44</td>
+<td>BOOT0</td>
+<td>R15 10k 下拉、H4 跳线到 3.3 V</td>
+</tr>
+<tr>
+<td>20</td>
+<td>PB2/BOOT1</td>
+<td>R16 10k 下拉</td>
+</tr>
+<tr>
+<td>34</td>
+<td>PA13/SWDIO</td>
+<td>H1.2</td>
+</tr>
+<tr>
+<td>37</td>
+<td>PA14/SWCLK</td>
+<td>H1.3</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_34">外设脚（选出来的）</h3>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>脚</th>
+<th>外设</th>
+<th>为什么是它</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>频率输入</td>
+<td>PA0（10）</td>
+<td>TIM2_CH1</td>
+<td>默认映射；TIM2 是 32 位，1 MHz 计数不溢出</td>
+</tr>
+<tr>
+<td>电压输入</td>
+<td>PA1（11）</td>
+<td>ADC1_IN1</td>
+<td>默认通道；和 PA0 分开</td>
+</tr>
+<tr>
+<td>OLED SCL</td>
+<td>PB6（42）</td>
+<td>I2C1_SCL</td>
+<td>默认 I2C1</td>
+</tr>
+<tr>
+<td>OLED SDA</td>
+<td>PB7（43）</td>
+<td>I2C1_SDA</td>
+<td>默认 I2C1</td>
+</tr>
+<tr>
+<td>按键 MODE</td>
+<td>PB0（18）</td>
+<td>GPIO 输入</td>
+<td>内部上拉，按下拉低</td>
+</tr>
+<tr>
+<td>按键 ACTION</td>
+<td>PB1（19）</td>
+<td>GPIO 输入</td>
+<td>内部上拉，按下拉低</td>
+</tr>
+<tr>
+<td>UART TX</td>
+<td>PA9（30）</td>
+<td>USART1_TX</td>
+<td>默认 USART1</td>
+</tr>
+<tr>
+<td>UART RX</td>
+<td>PA10（31）</td>
+<td>USART1_RX</td>
+<td>默认 USART1</td>
+</tr>
+<tr>
+<td>状态灯</td>
+<td>PC13（2）</td>
+<td>GPIO 输出</td>
+<td>低电平点亮，1 kΩ 限流</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_35">冲突检查（这一步很值钱）</h3>
+<ul>
+<li><strong>USART1 重映射到 PB6/PB7 会和 I2C1 冲突</strong> → USART1 必须留在 PA9/PA10；</li>
+<li><strong>TIM2 重映射到 PA15/PB3 是 JTAG 脚</strong> → TIM2 用默认 PA0；</li>
+<li><strong>PA13/PA14 是 SWD</strong>，不能拿去做别的；</li>
+<li>PA15/PB3/PB4 默认被 JTAG 占用，本项目不用，悬空。</li>
+</ul>
+<h2 id="24_1">2.4　时钟树</h2>
+<pre><code>HSE 8 MHz ── PLL ×9 ── SYSCLK 72 MHz
+                         ├─ AHB 72 MHz
+                         ├─ APB1 36 MHz（APB1 预分频≠1，所以 TIM2/3/4 的计数时钟是 72 MHz）
+                         └─ APB2 72 MHz
+ADC 时钟：PCLK2 / 6 = 12 MHz
+</code></pre>
+<ul>
+<li>8 MHz 晶振：U6，HC-49S，CL=18 pF，负载电容 C12/C13 = 27 pF；</li>
+<li>系统时钟：72 MHz；</li>
+<li>ADC 采样时间：239.5 周期；</li>
+<li>串口：115200 8N1。</li>
+</ul>
+<blockquote>
+<p>频率计的时基就是这颗 8 MHz 晶振。它的初始误差 ±30 ppm、温漂 ±30 ppm，决定了频率档的精度下限。</p>
+</blockquote>
+<h2 id="25_1">2.5　最终位号对照</h2>
+<table>
+<thead>
+<tr>
+<th>位号</th>
+<th>器件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U1</td>
+<td>AMS1117-3.3</td>
+<td>5 V→3.3 V</td>
+</tr>
+<tr>
+<td>U2</td>
+<td>KF301-5.0-3P</td>
+<td>输入端子 VIN/GND/FIN</td>
+</tr>
+<tr>
+<td>U3</td>
+<td>MCP6002</td>
+<td>电压通道运放（跟随）</td>
+</tr>
+<tr>
+<td>U4</td>
+<td>TLV3201</td>
+<td>频率通道比较器</td>
+</tr>
+<tr>
+<td>U5</td>
+<td>STM32F103C8T6</td>
+<td>主控</td>
+</tr>
+<tr>
+<td>U6</td>
+<td>8 MHz 晶振</td>
+<td>HSE</td>
+</tr>
+<tr>
+<td>H1</td>
+<td>4P 弯针</td>
+<td>SWD</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>4P 直针</td>
+<td>UART</td>
+</tr>
+<tr>
+<td>H3</td>
+<td>4P 直针</td>
+<td>OLED 接口</td>
+</tr>
+<tr>
+<td>H4</td>
+<td>2P 直针</td>
+<td>BOOT0 跳线</td>
+</tr>
+<tr>
+<td>SW1</td>
+<td>6×6 轻触</td>
+<td>复位</td>
+</tr>
+<tr>
+<td>SW2/SW3</td>
+<td>6×6 轻触</td>
+<td>MODE/ACTION</td>
+</tr>
+<tr>
+<td>OLED1</td>
+<td>0.96" 4P 模块</td>
+<td>显示（插在 H3 上）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>这一版位号和早期讨论不同：早期把 MCU 叫 U2、端子叫 U5，后来统一重编号，以本表为准。</p>
+</blockquote>
+<hr />
+<p>下一章：<a href="第2篇_双通道测量仪实战/03_原理图_电源.md">原理图：电源</a></p>
+<hr />
+<h1 id="2-03">第 2 篇 03　原理图：电源</h1>
+<blockquote>
+<p>电源是最简单的块，也是最先要画、最先要测试的块。目标：5 V 进，3.3 V 出，带防反接和电源指示。</p>
+</blockquote>
+<h2 id="31_1">3.1　电路</h2>
+<pre><code>J1 DC-005 (5 V) ── D1 SS34 ── +5V_IN ── U1 AMS1117-3.3 ── +3V3 ── R1 1k ── LED1 ── GND
+                    │           │            │  │
+                   GND         C1 10µF     VIN VOUT
+                                C2 100nF    │  │
+                                           GND C3 22µF + C4 100nF
+</code></pre>
+<p>引脚（SOT-223）：</p>
+<table>
+<thead>
+<tr>
+<th>脚</th>
+<th>名称</th>
+<th>接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>GND / ADJ</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>2</td>
+<td>VOUT</td>
+<td>+3V3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>VIN</td>
+<td>+5V_IN</td>
+</tr>
+<tr>
+<td>4（散热片）</td>
+<td>TAB = VOUT</td>
+<td>+3V3</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>AMS1117-3.3 是固定 3.3 V 版</strong>：1 脚是 GND。不要买成 <code>AMS1117-ADJ</code>；可调版 1 脚是 ADJ，要接分压电阻，输出也不是 3.3 V。</p>
+</blockquote>
+<h2 id="32_1">3.2　每个器件为什么在</h2>
+<table>
+<thead>
+<tr>
+<th>器件</th>
+<th>作用</th>
+<th>没有会怎样</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J1 DC-005</td>
+<td>5 V 输入</td>
+<td>没法供电</td>
+</tr>
+<tr>
+<td>D1 SS34</td>
+<td>防反接</td>
+<td>电源反接时 LDO 可能损坏</td>
+</tr>
+<tr>
+<td>C1 10 µF</td>
+<td>输入储能</td>
+<td>输入电压跌落、纹波大</td>
+</tr>
+<tr>
+<td>C2 100 nF</td>
+<td>输入高频去耦</td>
+<td>高频噪声进入 LDO</td>
+</tr>
+<tr>
+<td>U1 AMS1117-3.3</td>
+<td>5 V→3.3 V</td>
+<td>—</td>
+</tr>
+<tr>
+<td>C3 22 µF</td>
+<td>输出稳定（靠 ESR）</td>
+<td>LDO 可能振荡</td>
+</tr>
+<tr>
+<td>C4 100 nF</td>
+<td>输出高频去耦</td>
+<td>负载瞬态时 3.3 V 抖动</td>
+</tr>
+<tr>
+<td>R1 + LED1</td>
+<td>电源指示</td>
+<td>调试时不知道有没有电</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么 C3 用电解而不是纯陶瓷</strong>：AMS1117 是较老的 LDO，稳定性依赖输出电容的 ESR；22 µF 钽/电解的 ESR 在稳定区，纯陶瓷 ESR 太低可能振荡。实际用电解 22 µF + 100 nF 陶瓷并联。</p>
+<p><strong>为什么不是 7809/负电源</strong>：本项目只用 3.3 V，不需要 9 V 或负压；多一路电源就多一份功耗、噪声和故障点。</p>
+<h2 id="33_1">3.3　算一下</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>公式</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LED 电流</td>
+<td><code>(3.3 − 1.8)/1k</code></td>
+<td>1.5 mA（安全，LED 够亮）</td>
+</tr>
+<tr>
+<td>总负载电流</td>
+<td>30 + 20 + 1 + 1 + 2</td>
+<td>约 55 mA</td>
+</tr>
+<tr>
+<td>LDO 耗散</td>
+<td><code>(5 − 0.4 − 3.3) × 0.055</code></td>
+<td>约 7 mW</td>
+</tr>
+<tr>
+<td>5 V 输入余量</td>
+<td><code>5 − 0.4 − 3.3</code></td>
+<td>1.3 V，需大于 LDO dropout（约 1.1 V）</td>
+</tr>
+<tr>
+<td>3.3 V 输出</td>
+<td>AMS1117-3.3 固定</td>
+<td>3.3 V</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>如果 5 V 来自 USB（最低 4.75 V），余量只剩 1.05 V，可能掉出稳压区。所以电源用 5 V 适配器，并在调试时量 5 V/3.3 V。</p>
+</blockquote>
+<h2 id="34_1">3.4　画图步骤</h2>
+<ol>
+<li>放 J1（DC-005）、D1（SS34）、C1、C2、U1、C3、C4、R1、LED1；</li>
+<li>按信号流从左到右：J1 → D1 → C1/C2 → U1 → C3/C4 → R1/LED1；</li>
+<li>网络标签：<code>+5V_RAW</code>（J1 到 D1 之间）、<code>+5V_IN</code>（D1 之后）、<code>+3V3</code>、<code>GND</code>；</li>
+<li>测试点：<code>5V_IN</code>、<code>+3V3</code>、<code>gnd1</code>（最终版用 2P 排针，两脚短接）；也可以改成 1P 测试点/焊盘；</li>
+<li>位号/值/封装；</li>
+<li>ERC。</li>
+</ol>
+<h2 id="35_1">3.5　真实踩过的坑</h2>
+<p><strong>坑 1：两个 DC-005 并联</strong></p>
+<ul>
+<li>现象：网表 <code>+5V_RAW</code> 里出现 <code>J1.1</code> 和 <code>DC2.1</code> 两个座子；</li>
+<li>原因：复制了一个 DC 座，忘了删；</li>
+<li>后果：板上两个座子并联，占地方、容易误解；</li>
+<li>修复：删掉多余的那个。</li>
+</ul>
+<p><strong>坑 2：U1 用了 ADJ 符号</strong></p>
+<ul>
+<li>现象：符号上 1 脚写 <code>ADJ(GND)</code>；</li>
+<li>风险：如果 BOM 买成 AMS1117-ADJ，输出不是 3.3 V；</li>
+<li>修复：确认买的是 <code>AMS1117-3.3</code>；最好换 1 脚直接叫 GND 的符号。</li>
+</ul>
+<p><strong>坑 3：U1 的 4 脚（TAB）悬空</strong></p>
+<ul>
+<li>现象：4 脚只有一个小灰点，没接 +3V3；</li>
+<li>后果：散热片焊盘没有网络，DRC 可能报错，散热变差；</li>
+<li>修复：<code>U1.4 → +3V3</code>，和 2 脚同网络。</li>
+</ul>
+<p><strong>坑 4：测试点用 2P 排针且两脚短接</strong></p>
+<ul>
+<li>现象：<code>5v.1/5v.2</code> 都接同一个网络；</li>
+<li>后果：等于一个焊盘，2P 没意义；位号还叫 <code>5v/3v3/gnd</code>，和网络名混；</li>
+<li>修复：改成 1P 测试点或 TP1/TP2/TP3；如果保留 2P，第二脚接 GND 做参考。</li>
+</ul>
+<p><strong>坑 5：BOM 里 <code>{Value}</code> 没填</strong></p>
+<ul>
+<li>现象：网表 <code>$PACKAGES</code> 的 Value 列是 <code>'{Value}'</code>；</li>
+<li>后果：BOM 没法下单；</li>
+<li>修复：给 J1、LED1、D1、U1 等全部填值/型号。</li>
+</ul>
+<h2 id="36_1">3.6　这一块的最终网表</h2>
+<pre><code>+5V_RAW : D1.2  J1.1
++5V_IN  : C1.1  C2.1  D1.1  U1.3  5V_IN.1 5V_IN.2
++3V3    : C3.1  C4.1  U1.2  U1.4  R1.2 ...
+GND     : C1.2  C2.2  C3.2  C4.2  J1.2  J1.3  U1.1  LED1.1 ...
+</code></pre>
+<h2 id="37_1">3.7　检查清单</h2>
+<ul>
+<li>[ ] J1 中心针 → +5V_RAW，外壳 → GND</li>
+<li>[ ] D1 方向：阳极朝输入，阴极朝 +5V_IN</li>
+<li>[ ] C1 极性、C3 极性</li>
+<li>[ ] U1.1 GND、U1.3 VIN、U1.2/U1.4 +3V3</li>
+<li>[ ] C1/C2 输入、C3/C4 输出</li>
+<li>[ ] R1 1 kΩ、LED1 方向</li>
+<li>[ ] 测试点/网络名统一</li>
+<li>[ ] 没有第二个 DC 座</li>
+<li>[ ] 值/型号全部填上</li>
+</ul>
+<hr />
+<p>下一章：<a href="第2篇_双通道测量仪实战/04_原理图_MCU最小系统.md">原理图：MCU 最小系统</a></p>
+<hr />
+<h1 id="2-04-mcu">第 2 篇 04　原理图：MCU 最小系统</h1>
+<blockquote>
+<p>MCU 最小系统 = 供电 + 去耦 + 时钟 + 复位 + 启动 + 调试。把这五件事接对，芯片才能跑；跑起来之后，才是外设。</p>
+</blockquote>
+<h2 id="41_1">4.1　先看数据手册的“电源方案”</h2>
+<p>STM32F103x8/xB 的电源方案图里有几个关键信息：</p>
+<ul>
+<li><code>VDD 1/2/3</code>：N 个 100 nF + 1 个 10 µF；</li>
+<li><code>VSS 1/2/3</code>：接地；</li>
+<li><code>VDDA</code>：100 nF + 1 µF；</li>
+<li><code>VSSA</code>：接地；</li>
+<li><code>VREF+</code>：<strong>LQFP48 没有这个脚</strong>（小封装内部连到 VDDA），不需要外接；</li>
+<li><code>VBAT</code>：接 3.3 V（或电池）+ 100 nF。</li>
+</ul>
+<p>F103C8T6（LQFP48）的 9 个电源/地脚：</p>
+<table>
+<thead>
+<tr>
+<th>脚</th>
+<th>名称</th>
+<th>接法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>VBAT</td>
+<td>+3V3，C19 100 nF</td>
+</tr>
+<tr>
+<td>8</td>
+<td>VSSA</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>9</td>
+<td>VDDA</td>
+<td>R13 10Ω → +3V3；C22 100 nF + C23 1 µF</td>
+</tr>
+<tr>
+<td>23/35/47</td>
+<td>VSS_1/2/3</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>24/36/48</td>
+<td>VDD_1/2/3</td>
+<td>+3V3，各 100 nF</td>
+</tr>
+</tbody>
+</table>
+<p><strong>总结</strong>：3 个 VDD + 3 个 VSS + VDDA + VSSA + VBAT = <strong>9 个脚，一个都不能漏</strong>。</p>
+<h2 id="42_1">4.2　去耦</h2>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>电容</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每个 VDD 脚</td>
+<td>100 nF</td>
+<td>高频瞬态，贴脚放</td>
+</tr>
+<tr>
+<td>MCU 旁边</td>
+<td>C18 10 µF</td>
+<td>本地储能，比 LDO 输出近</td>
+</tr>
+<tr>
+<td>VDDA 9 脚</td>
+<td>R13 10Ω + C22 100 nF + C23 1 µF</td>
+<td>模拟电源滤波</td>
+</tr>
+<tr>
+<td>VBAT 1 脚</td>
+<td>C19 100 nF</td>
+<td>备份域去耦</td>
+</tr>
+</tbody>
+</table>
+<p>为什么每个 VDD 都要 100 nF：CPU 每次翻转都抽瞬间电流，100 nF 是“门口的水桶”；只放一颗、离得远，VDD 会瞬间塌陷，表现为随机复位、ADC 乱跳、串口丢字节。</p>
+<blockquote>
+<p>注意：VDDA 的电容（C22/C23）接在 R13 的 VDDA 一侧，不是直接接 +3V3。</p>
+</blockquote>
+<h2 id="43-8-mhz">4.3　时钟：8 MHz 晶振</h2>
+<pre><code>U5.5 (OSC_IN)  ──┬── U6.2
+                 └── C13 27 pF ── GND
+U5.6 (OSC_OUT) ──┬── U6.1
+                 └── C12 27 pF ── GND
+</code></pre>
+<ul>
+<li>晶振：HC-49S，8 MHz，CL = 18 pF；</li>
+<li>负载电容：<code>C = 2 × (CL − Cstray)</code>，取 Cstray ≈ 4.5 pF → 约 27 pF；</li>
+<li>电容用 <strong>C0G/NP0</strong>，不要用 X7R/Y5V；</li>
+<li>不需要外接 1 MΩ 反馈电阻（STM32 内部有）；</li>
+<li>两颗电容都接 GND，不是 3.3 V；</li>
+<li>晶振两端不接别的东西。</li>
+</ul>
+<blockquote>
+<p>为什么 27 pF：晶振标称 CL=18 pF，<code>C=2×(18−4.5)=27 pF</code>。如果按 22 pF 接，等效负载只有约 15 pF，频率会偏高几十 ppm——对频率计来说这是白送的误差。</p>
+</blockquote>
+<h2 id="44_1">4.4　复位</h2>
+<pre><code>U5.7 NRST ──┬── R14 10k ── +3V3
+            ├── C15 100nF ── GND
+            └── SW1 一侧；SW1 另一侧 ── GND
+</code></pre>
+<ul>
+<li>R14 上拉，C15 滤波，SW1 按下接地；</li>
+<li>C15 用 100 nF，不要用 4.7 µF——太大时 ST-Link 会连不上、下载要按着复位；</li>
+<li><strong>4 脚轻触开关</strong>：内部 1-2 通、3-4 通，按下时两组接通。SW1 的 1/2 接 NRST，3/4 接 GND；不要 1 接 NRST、2 接 GND（那样一上电就一直复位）。</li>
+</ul>
+<h2 id="45">4.5　启动脚</h2>
+<table>
+<thead>
+<tr>
+<th>脚</th>
+<th>名称</th>
+<th>接法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>44</td>
+<td>BOOT0</td>
+<td>R15 10k → GND；H4.1 → BOOT0，H4.2 → +3V3</td>
+</tr>
+<tr>
+<td>20</td>
+<td>PB2/BOOT1</td>
+<td>R16 10k → GND</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>BOOT0=0：从 Flash 启动（正常运行）；</li>
+<li>BOOT0=1：从系统存储器启动（串口下载/救砖）；</li>
+<li>H4 平时不插跳线帽；</li>
+<li>BOOT1 只在 BOOT0=1 时有意义，仍然下拉。</li>
+</ul>
+<h2 id="46-swd">4.6　SWD 与串口</h2>
+<p><strong>H1　SWD（4P，弯针）</strong></p>
+<table>
+<thead>
+<tr>
+<th>脚</th>
+<th>接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>+3V3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>U5.34（PA13 / SWDIO）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>U5.37（PA14 / SWCLK）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table>
+<p><strong>H2　UART（4P，直针）</strong></p>
+<table>
+<thead>
+<tr>
+<th>脚</th>
+<th>接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>+3V3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>U5.30（PA9 / TX）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>U5.31（PA10 / RX）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>H1 是弯针（板边，线从侧面出），H2 是直针；</li>
+<li>按 ST-Link/CH340 的丝印核对线序；</li>
+<li>接 CH340 时 TX/RX 交叉，CH340 电平选 3.3 V；</li>
+<li>H2 的 3.3 V 只做参考/给模块供电，不要和外部 5 V 混。</li>
+</ul>
+<h2 id="47">4.7　状态灯</h2>
+<pre><code>+3V3 ── R5 1k ── LED2 阳极 ── LED2 阴极 ── U5.2 (PC13)
+</code></pre>
+<ul>
+<li>PC13 低电平点亮；</li>
+<li>1 kΩ 限流约 1.5 mA，PC13 驱动能力有限，别用小电阻；</li>
+<li>LED 符号的三角形指向阴极；LED2 的阴极应接 PC13，LED1 的阴极接 GND。</li>
+</ul>
+<h2 id="48">4.8　画图顺序</h2>
+<ol>
+<li>放 U5；</li>
+<li>画 +3V3 和 GND 母线，接 9 个电源/地脚；</li>
+<li>放去耦电容：每个 VDD 一颗 100 nF，C18 10 µF，VDDA 的 R13/C22/C23，VBAT 的 C19；</li>
+<li>放晶振 U6 + C12/C13；</li>
+<li>放复位 R14/C15/SW1；</li>
+<li>放 BOOT0/BOOT1 和 H4；</li>
+<li>放 H1/H2；</li>
+<li>放 R5/LED2；</li>
+<li>打外设网络标签；</li>
+<li>ERC。</li>
+</ol>
+<h2 id="49">4.9　这一块真实踩过的坑</h2>
+<ol>
+<li><strong>晶振没接</strong>：U6 和 C12/C13 在网表里完全没有；HSE 起不来，72 MHz 配置失败。</li>
+<li><strong>VDDA 电容串联</strong>：早期把 100 nF 和 1 µF 接成了串联，中间节点悬空，滤波无效；重编号后对应 C22/C23，必须<strong>并联</strong>：C22.1/C23.1 都接 VDDA，C22.2/C23.2 都接 GND。</li>
+<li><strong>C18 10 µF 用错料号</strong>：BOM 里 C18 的值是 10 µF，但 Manufacturer Part 还是 100 nF 的料号；手焊按值买没事，SMT 会贴错。</li>
+<li><strong>NRST/BOOT/SWD 在“只做电源”阶段被误判为漏画</strong>：这是流程问题——一次只画一块，没画到的不要算漏。</li>
+<li><strong>LED 极性/位号</strong>：LED1/LED2 的 1/2 脚在不同符号里可能相反；看三角形指向阴极，不要死记脚号。</li>
+<li><strong>H1 公母</strong>：OLED/SWD 的公母要和模块/线匹配；H1 用弯针，H2/H3 用直针。</li>
+</ol>
+<h2 id="410">4.10　网表核对</h2>
+<pre><code>+3V3 : U5.1 U5.24 U5.36 U5.48 C7.1 C8.2 C11.2 C18.1 C19.1 C20.1 C21.1 ...
+VDDA : U5.9 R13.1 C22.1 C23.1
+GND  : U5.8 U5.23 U5.35 U5.47 C7.2 C8.1 C11.1 C18.2 C19.2 C20.2 C21.2 C22.2 C23.2 ...
+OSC_IN : U5.5 U6.2 C13.1
+OSC_OUT: U5.6 U6.1 C12.1
+NRST   : U5.7 R14.2 C15.1 SW1.1 SW1.2
+BOOT0  : U5.44 R15.2 H4.1
+BOOT1  : U5.20 R16.2
+SWDIO  : U5.34 H1.2
+SWCLK  : U5.37 H1.3
+UART_TX: U5.30 H2.2
+UART_RX: U5.31 H2.3
+PC13   : U5.2 LED2.1
+</code></pre>
+<h2 id="411">4.11　检查清单</h2>
+<ul>
+<li>[ ] 9 个电源/地脚全接</li>
+<li>[ ] VDD_1/2/3 各一颗 100 nF，C18 10 µF</li>
+<li>[ ] VDDA：R13 10Ω + C22 100 nF + C23 1 µF</li>
+<li>[ ] VBAT 100 nF</li>
+<li>[ ] 晶振 8 MHz，C12/C13 27 pF，两颗都到 GND</li>
+<li>[ ] 没有 1 MΩ 反馈电阻</li>
+<li>[ ] NRST：R14 10k + C15 100 nF + SW1</li>
+<li>[ ] BOOT0/BOOT1 10k 下拉，H4 跳线</li>
+<li>[ ] H1 四根、H2 四根，线序对</li>
+<li>[ ] LED2 串 1 kΩ，阴极接 PC13</li>
+<li>[ ] 网络名和引脚表一致</li>
+</ul>
+<hr />
+<p>下一章：<a href="第2篇_双通道测量仪实战/05_原理图_电压通道.md">原理图：电压通道</a></p>
+<hr />
+<h1 id="2-05">第 2 篇 05　原理图：电压通道</h1>
+<blockquote>
+<p>目标：把 0–30 V 直流变成 0–2.727 V，送进 PA1（ADC1_IN1），并且在接错、过压时 MCU 不坏。</p>
+</blockquote>
+<h2 id="51_1">5.1　电路</h2>
+<pre><code>U2.1 (VIN) ── R2 100k ──┬── R4 10k ── GND
+                        ├── C5 100nF ── GND
+                        ├── D3 BAT54S（3 脚接节点，1 脚 GND，2 脚 +3V3）
+                        └── U3.3（IN+）
+
+U3.1 (OUT) ── R3 1k ──┬── U5.11 (PA1 / ADC1_IN1)
+                      ├── C6 100nF ── GND
+                      └── D2 BAT54S（3 脚接节点，1 脚 GND，2 脚 +3V3）
+
+U3.8 ── +3V3，C20 100nF ── GND
+U3.4 ── GND
+U3.5 ── GND
+U3.6 ── U3.7（闲置一半接成跟随器）
+U3.2 ── U3.1（跟随器反馈）
+</code></pre>
+<h2 id="52_1">5.2　每个器件为什么在</h2>
+<table>
+<thead>
+<tr>
+<th>器件</th>
+<th>作用</th>
+<th>没有会怎样</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R2/R4</td>
+<td>分压：30 V→2.727 V</td>
+<td>30 V 直接进 ADC，烧</td>
+</tr>
+<tr>
+<td>C5</td>
+<td>和分压阻抗组成低通，滤 50 Hz/开关噪声</td>
+<td>读数跳</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>反接/浪涌时保护运放输入</td>
+<td>反接 −30 V 打坏运放</td>
+</tr>
+<tr>
+<td>U3</td>
+<td>跟随器：高阻→低阻，隔离分压和 ADC</td>
+<td>漏电流/采样误差，读数偏低</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>隔离运放和 C6，限钳位电流</td>
+<td>运放直接带 100 nF，可能自激</td>
+</tr>
+<tr>
+<td>C6</td>
+<td>ADC 采样电荷池 + 低通</td>
+<td>采样瞬间跌落，读数跳</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>保护 ADC 引脚</td>
+<td>运放异常/误碰 5 V 打坏 PA1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么不用 LM358</strong>：LM358 在 3.3 V 供电时输入共模只到约 1.8 V，2.727 V 超范围；MCP6002 是轨到轨。</p>
+<p><strong>为什么加跟随器而不是直接接 ADC</strong>：分压的戴维南电阻 9.09 kΩ，ADC 引脚漏电流最大 ±1 µA，会在 9.09 kΩ 上产生 9 mV（折算到输入约 100 mV），而且随温度漂；跟随器偏置电流只有 1 pA。</p>
+<p><strong>为什么 D3 在抽头、D2 在 ADC 端</strong>：D3 保护运放输入（反接时抽头是负压），D2 保护 ADC 引脚（运放异常时）。</p>
+<h2 id="53_1">5.3　算一下</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>公式</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分压比</td>
+<td>(R2+R4)/R4</td>
+<td>11</td>
+</tr>
+<tr>
+<td>30 V 时抽头</td>
+<td>30 × 10/110</td>
+<td><strong>2.727 V</strong></td>
+</tr>
+<tr>
+<td>3.3 V 余量</td>
+<td>3.3 − 2.727</td>
+<td>0.573 V（17%）</td>
+</tr>
+<tr>
+<td>分压电流</td>
+<td>30/110k</td>
+<td>0.273 mA</td>
+</tr>
+<tr>
+<td>R2 功耗</td>
+<td>I²R2</td>
+<td>7.4 mW</td>
+</tr>
+<tr>
+<td>戴维南电阻</td>
+<td>100k‖10k</td>
+<td>9.09 kΩ</td>
+</tr>
+<tr>
+<td>C5 截止</td>
+<td>1/(2π×9.09k×100n)</td>
+<td>175 Hz</td>
+</tr>
+<tr>
+<td>ADC LSB</td>
+<td>3.3/4096 × 11</td>
+<td>8.86 mV/LSB</td>
+</tr>
+<tr>
+<td>C6 截止</td>
+<td>1/(2π×1k×100n)</td>
+<td>1.59 kHz</td>
+</tr>
+<tr>
+<td>运放失调折算</td>
+<td>3.5 mV × 11（按所用型号手册，可能为 4.5 mV）</td>
+<td>38.5–49.5 mV（校准）</td>
+</tr>
+<tr>
+<td>失调温漂折算</td>
+<td>2.7 µV/°C × 11</td>
+<td>约 30 µV/°C</td>
+</tr>
+<tr>
+<td>反接 −30 V 钳位电流</td>
+<td>(2.727−0.3)/9.09k</td>
+<td>约 0.27 mA</td>
+</tr>
+<tr>
+<td>100 V 浪涌钳位电流</td>
+<td>(9.09−3.6)/9.09k</td>
+<td>约 0.60 mA</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>留 0.57 V 余量是故意的：电阻有 1% 误差，输入可能有毛刺，不能按 30 V→3.3 V 顶格算。</p>
+<p>0 V 附近：MCP6002 输出最低约 5–20 mV（100 kΩ 负载），折算到输入约 55–220 mV；这一段会压缩。如果要求从 0 V 起准，需单独零点校准或换更低失调的运放（如 OPA333）。</p>
+</blockquote>
+<h2 id="54-mcp6002sop-8">5.4　运放引脚（MCP6002，SOP-8）</h2>
+<pre><code>1 OUTA    8 VDD
+2 INA−    7 OUTB
+3 INA+    6 INB−
+4 VSS     5 INB+
+</code></pre>
+<p>A 路用：3 脚输入、2 脚反馈、1 脚输出。
+B 路闲置：5 脚 GND、6 脚接 7 脚（跟随器，输出悬空）。</p>
+<blockquote>
+<p><strong>MCP6002 手册图上 A 路是“上是 −（2 脚）、下是 +（3 脚）”，不要按“上正下负”的习惯接。</strong> 接反就是正反馈，输出锁死。</p>
+</blockquote>
+<h2 id="55-bat54s">5.5　钳位二极管 BAT54S</h2>
+<p>BAT54S 内部是两个串联的肖特基：</p>
+<pre><code>pin1 (阳极) ──▶|── pin3 (公共) ──▶|── pin2 (阴极)
+</code></pre>
+<p>正确接法：<strong>pin1 → GND，pin2 → +3V3，pin3 → 信号</strong>。</p>
+<ul>
+<li>信号低于 −0.3 V：pin1 导通到 GND；</li>
+<li>信号高于 3.6 V：pin2 导通到 +3V3；</li>
+<li>正常 0–3.3 V：两个都不导通。</li>
+</ul>
+<blockquote>
+<p>本项目 D2、D3 都曾经接反（+3V3 和 GND 对调）。反了之后正常 2.7 V 信号会被两个二极管同时钳住，读数直接错。判断方法：看三角形方向，<strong>pin1 是阳极、pin2 是阴极</strong>。</p>
+</blockquote>
+<h2 id="56">5.6　画图步骤</h2>
+<ol>
+<li>放 U2（KF301-3P）、R2、R4、C5、D3、U3、R3、C6、D2；</li>
+<li>按从左到右：U2.1 → R2 → 节点（R4/C5/D3/U3.3）；</li>
+<li>U3.1 → R3 → 节点（C6/D2/U5.11）；</li>
+<li>U2.2 接地，U2.3 留 <code>FIN</code> 给频率通道；</li>
+<li>U3.8 接 +3V3，C20 贴脚；U3.4 GND；U3.5 GND；U3.6/7 短接；</li>
+<li>网络标签：<code>VIN</code>（U2.1/R2.1）、<code>V_DIV</code>（节点）、<code>VOUT</code>（U3.1/U3.2/R3.1）、<code>ADC1_IN1</code>（U5.11）；</li>
+<li>ERC。</li>
+</ol>
+<h2 id="57">5.7　真实踩过的坑</h2>
+<ol>
+<li><strong>运放输入接反</strong>：分压接到了 2 脚（IN−），反馈接到了 3 脚（IN+）→ 正反馈，输出锁死。正确：分压→3 脚，反馈 1→2。</li>
+<li><strong>BAT54S 方向反了</strong>：GND/+3V3 对调，正常信号被钳死。</li>
+<li><strong>两个运放位号</strong>：A 路是 U9.1、B 路是 U10.2，成了两颗芯片；一颗 MCP6002 应该是一个位号的两个单元（U3.1/U3.2）。</li>
+<li><strong>电容串联</strong>：C14/C15 早期接成串联（中间悬空）；最终 VDDA 的 C22/C23 必须并联。</li>
+<li><strong>网络名混乱</strong>：<code>ADC1_IN1</code> 和 <code>V_SENSE</code> 混用；一个网络只能有一个名字，选一个即可。</li>
+<li><strong>0 V 附近不准</strong>：是运放输出摆幅限制，不是接线错；校准或换运放。</li>
+</ol>
+<h2 id="58">5.8　网表核对</h2>
+<pre><code>$1N87 (VIN) : R2.1  U2.1
+$1N86 (V_DIV): C5.2  D3.3  R2.2  R4.1  U3.3
+VOUT        : R3.1  U3.1  U3.2
+ADC1_IN1    : C6.2  D2.3  R3.2  U5.11
++3V3        : D3.2  D2.2  R13...  U3.8  C20.1
+GND         : C5.1  C6.1  D3.1  D2.1  R4.2  U3.4  U3.5
+$1N95       : U3.6  U3.7
+</code></pre>
+<blockquote>
+<p>注：最终网表里 <code>U3.5</code> 在 GND、<code>U3.6/U3.7</code> 在 <code>$1N95</code>；<code>U3.8</code> 在 +3V3。核对时以 <code>assets/最终网表_2026-12-11.tel</code> 为准。</p>
+</blockquote>
+<h2 id="59">5.9　检查清单</h2>
+<ul>
+<li>[ ] U2.1 → R2.1，U2.2 → GND</li>
+<li>[ ] 分压节点：R2.2、R4.1、C5.2、D3.3、U3.3</li>
+<li>[ ] U3.1/U3.2/R3.1 同一网络</li>
+<li>[ ] ADC1_IN1：R3.2、C6.2、D2.3、U5.11</li>
+<li>[ ] D2/D3 的 1 脚 GND、2 脚 +3V3、3 脚信号</li>
+<li>[ ] U3.8 +3V3 + C20；U3.4 GND；U3.5 GND；U3.6/U3.7 短接</li>
+<li>[ ] 0–30 V 时抽头 0–2.727 V（上电实测）</li>
+<li>[ ] R2/R4 是 1% 金属膜（或更好）</li>
+</ul>
+<hr />
+<p>下一章：<a href="第2篇_双通道测量仪实战/06_原理图_频率通道.md">原理图：频率通道</a></p>
+<hr />
+<h1 id="2-06">第 2 篇 06　原理图：频率通道</h1>
+<blockquote>
+<p>目标：1 kHz–1 MHz、幅度 0.1–5 Vpp 的方波/正弦/三角，变成每周期一个干净边沿的 0/3.3 V 方波，送给 PA0（TIM2_CH1）。</p>
+</blockquote>
+<h2 id="61_1">6.1　电路</h2>
+<pre><code>U2.3 (FIN) ── C9 100nF ── R8 1k ──┬── R7 100k ── +3V3
+                                  ├── R11 100k ── GND
+                                  ├── R9 100k ── U4.1 (OUT)     ← 正反馈
+                                  ├── D4 BAT54S（3 脚节点，1 脚 GND，2 脚 +3V3）
+                                  └── U4.3 (IN+)
+
++3V3 ── R6 10k ──┬── U4.4 (IN−)
+                 ├── R10 10k ── GND
+                 └── C10 100nF ── GND
+
+U4.5 ── +3V3，C21 100nF ── GND
+U4.2 ── GND
+U4.1 ── R9.2（反馈）
+U4.1 ── R12.2（输出）
+R12.1 ──┬── U5.10 (PA0 / TIM2_CH1)
+        └── C14 100pF ── GND
+</code></pre>
+<h2 id="62_1">6.2　每个器件为什么在</h2>
+<table>
+<thead>
+<tr>
+<th>器件</th>
+<th>作用</th>
+<th>没有会怎样</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C9 100 nF</td>
+<td>隔直，去掉信号源直流偏置</td>
+<td>偏置被源拉偏，可能不触发</td>
+</tr>
+<tr>
+<td>R8 1 kΩ</td>
+<td>限流/隔离，配合偏置设定迟滞</td>
+<td>迟滞由源阻抗决定，可能过小/过大</td>
+</tr>
+<tr>
+<td>R7/R11 100 kΩ</td>
+<td>把 IN+ 偏置到 1.65 V</td>
+<td>单电源无法处理负半周</td>
+</tr>
+<tr>
+<td>R9 100 kΩ</td>
+<td>正反馈，制造迟滞</td>
+<td>噪声在阈值附近导致多次计数</td>
+</tr>
+<tr>
+<td>R6/R10 10 kΩ</td>
+<td>IN− 的 1.65 V 参考</td>
+<td>比较器没有门槛</td>
+</tr>
+<tr>
+<td>C10 100 nF</td>
+<td>参考旁路</td>
+<td>阈值抖，频率读数跳</td>
+</tr>
+<tr>
+<td>D4 BAT54S</td>
+<td>输入钳位</td>
+<td>反接/浪涌打坏比较器</td>
+</tr>
+<tr>
+<td>U4 TLV3201</td>
+<td>比较器，40 ns，推挽输出</td>
+<td>边沿慢/带不动</td>
+</tr>
+<tr>
+<td>R12 100 Ω</td>
+<td>输出阻尼，限制边沿振铃</td>
+<td>走线振铃、EMI</td>
+</tr>
+<tr>
+<td>C14 100 pF</td>
+<td>输出滤射频</td>
+<td>高频噪声进 PA0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么不用 74HC14</strong>：3.3 V 下迟滞约 0.5 V，阈值大概 1.3–2.4 V；1 Vpp 信号（1.15–2.15 V）最坏情况跨不过阈值。TLV3201 可以把迟滞设到 30 mV 左右，100 mVpp 就能稳定触发。</p>
+<p><strong>为什么不用 LM393</strong>：1 MHz 时半个周期 500 ns，LM393 的传播延迟约 1.3 µs，已经接近一个周期，边沿会失真。</p>
+<p><strong>为什么不用运放当比较器</strong>：MCP6002 的压摆率 0.8 V/µs，输出 3.3 V 要 4 µs，1 MHz 根本跟不上；比较器 40 ns 就翻转。</p>
+<h2 id="63_1">6.3　算一下</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>公式</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>偏置</td>
+<td>100k/100k 分压</td>
+<td>1.65 V</td>
+</tr>
+<tr>
+<td>IN+ 戴维南</td>
+<td>1k‖50k</td>
+<td>0.98 kΩ</td>
+</tr>
+<tr>
+<td>迟滞</td>
+<td>3.3 × 0.98/(0.98+100)</td>
+<td>约 32 mV</td>
+</tr>
+<tr>
+<td>最小幅度</td>
+<td>约 2×迟滞</td>
+<td>约 64 mVpp（保证 100 mVpp）</td>
+</tr>
+<tr>
+<td>输入高通</td>
+<td>1/(2π×51k×100n)</td>
+<td>约 31 Hz</td>
+</tr>
+<tr>
+<td>输入低通</td>
+<td>1/(2π×1k×15p)</td>
+<td>约 10 MHz</td>
+</tr>
+<tr>
+<td>输出低通</td>
+<td>1/(2π×100Ω×100p)</td>
+<td>约 16 MHz</td>
+</tr>
+<tr>
+<td>比较器延迟</td>
+<td>TLV3201</td>
+<td>约 40 ns</td>
+</tr>
+<tr>
+<td>参考旁路</td>
+<td>1/(2π×5k×100n)</td>
+<td>约 318 Hz</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>迟滞公式：<code>ΔV = VDD × Rth/(Rth + Rf)</code>，Rth 是 IN+ 节点的交流等效阻抗（R8 ‖ (R7‖R11)），Rf = R9。</p>
+<p>输入幅度 100 mVpp 时，信号在 1.60–1.70 V 摆动，仍然越过 1.634/1.666 V 两个阈值，能触发；再小到 64 mVpp 就接近极限。</p>
+</blockquote>
+<h2 id="64-tlv3201sot-23-5">6.4　比较器引脚（TLV3201，SOT-23-5）</h2>
+<pre><code>1 OUT    2 GND    3 IN+    4 IN−    5 V+
+</code></pre>
+<ul>
+<li>3 脚 IN+：信号 + 偏置 + 迟滞 + 钳位；</li>
+<li>4 脚 IN−：1.65 V 参考；</li>
+<li>1 脚 OUT：经 R12 到 PA0；</li>
+<li>5 脚 V+：+3V3 + C21；</li>
+<li>2 脚 GND。</li>
+</ul>
+<blockquote>
+<p>比较器和运放的引脚不要混：TLV3201 的 2 脚是 GND、5 脚是 V+；MCP6002 的 4 脚是 VSS、8 脚是 VDD。</p>
+</blockquote>
+<h2 id="65">6.5　画图步骤</h2>
+<ol>
+<li>放 U2、C9、R8、R7、R11、R9、D4、U4、R6、R10、C10、R12、C14；</li>
+<li>从 FIN 开始：U2.3 → C9 → R8 → IN+ 节点；</li>
+<li>IN+ 节点挂 R7/R11 偏置、R9 反馈、D4 钳位、U4.3；</li>
+<li>IN−：R6/R10 分压 + C10 旁路；</li>
+<li>U4.1 → R9 反馈到 IN+；U4.1 → R12 → U5.10，C14 到 GND；</li>
+<li>U4.5 +3V3，C21 贴脚；U4.2 GND；</li>
+<li>网络标签：<code>FIN</code>、<code>IN+</code>、<code>IN-</code>、<code>OUT</code>、<code>TIM2_CH1</code>；</li>
+<li>ERC。</li>
+</ol>
+<h2 id="66">6.6　真实踩过的坑</h2>
+<p><strong>坑 1：信号接到了 IN−，IN+ 只剩反馈</strong></p>
+<ul>
+<li>现象：R13/R14/R15 节点接 U10.4，R16 接 U10.3；</li>
+<li>后果：4 脚是信号+偏置，3 脚被反馈拉到输出轨，比较器锁死；</li>
+<li>修复：信号→3 脚（IN+），参考→4 脚（IN−），反馈从 1 脚回 3 脚。</li>
+</ul>
+<p><strong>坑 2：IN− 没有参考</strong></p>
+<ul>
+<li>现象：4 脚只有信号，没有 1.65 V 分压和 C10；</li>
+<li>后果：没有门槛，输出不确定；</li>
+<li>修复：R6/R10 10k/10k + C10 100nF 到 4 脚。</li>
+</ul>
+<p><strong>坑 3：比较器输出没进 PA0</strong></p>
+<ul>
+<li>现象：<code>OUT</code> 只到 R9/R12，<code>TIM2_CH1</code> 只有 U5.10；</li>
+<li>后果：频率通道根本没接到 MCU；</li>
+<li>修复：U4.1 → R12 → U5.10；网表里 <code>TIM2_CH1</code> 要有 R12.1、C14.1、U5.10。</li>
+</ul>
+<p><strong>坑 4：参考分压用了 100k，不是 10k</strong></p>
+<ul>
+<li>现象：R6/R10 100k/100k；参考阻抗 50k，噪声更大；</li>
+<li>修复：改 10k/10k，C10 100nF；不是错，但更稳。</li>
+</ul>
+<p><strong>坑 5：没有 R8 1k</strong></p>
+<ul>
+<li>现象：C9 直接到 IN+ 节点；</li>
+<li>后果：迟滞由信号源阻抗决定，可能几 mV 到 1 V，不可控；</li>
+<li>修复：R8 1k 串在 C9 和 IN+ 之间。</li>
+</ul>
+<p><strong>坑 6：D4 漏接/接反</strong></p>
+<ul>
+<li>后果：反接或浪涌打坏比较器；接反会把信号钳死；</li>
+<li>修复：D4.3 节点，D4.1 GND，D4.2 +3V3。</li>
+</ul>
+<h2 id="67">6.7　网表核对</h2>
+<pre><code>FIN      : C9.1  U2.3
+$1N117   : C9.2  R8.2
+IN+      : D4.3  R7.1  R8.1  R9.1  R11.2  U4.3
+IN-      : C10.1 R6.1  R10.2 U4.4
+OUT      : R9.2  R12.2 U4.1
+TIM2_CH1 : C14.1 R12.1 U5.10
++3V3     : D4.2  R6.2  R7.2  U4.5  C21.1 ...
+GND      : C10.2 D4.1 R11.1 R10.1 U4.2 C14.2 ...
+</code></pre>
+<h2 id="68">6.8　检查清单</h2>
+<ul>
+<li>[ ] FIN → C9 → R8 → IN+</li>
+<li>[ ] IN+：R7/R11 偏置、R9 反馈、D4 钳位、U4.3</li>
+<li>[ ] IN−：R6/R10 10k/10k + C10 100nF</li>
+<li>[ ] U4.5 +3V3 + C21；U4.2 GND</li>
+<li>[ ] U4.1 → R9 回 IN+；U4.1 → R12 → PA0</li>
+<li>[ ] C14 100 pF 到 GND</li>
+<li>[ ] 比较器输入/输出方向正确（信号 IN+，参考 IN−）</li>
+<li>[ ] 输入 1 kHz/1 MHz 时 OUT 有方波，PA0 频率正确</li>
+</ul>
+<hr />
+<p>下一章：<a href="第2篇_双通道测量仪实战/07_原理图_人机与接口.md">原理图：人机与接口</a></p>
+<hr />
+<h1 id="2-07">第 2 篇 07　原理图：人机与接口</h1>
+<blockquote>
+<p>这一块是“人能看见、能按、能调试”的部分。电路不复杂，但接口公母、线序、极性和共地最容易出错。</p>
+</blockquote>
+<h2 id="71-oled-h34p">7.1　OLED 接口（H3，4P）</h2>
+<table>
+<thead>
+<tr>
+<th>脚</th>
+<th>接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H3.1</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>H3.2</td>
+<td>+3V3</td>
+</tr>
+<tr>
+<td>H3.3</td>
+<td>U5.42（PB6 / I2C1_SCL）</td>
+</tr>
+<tr>
+<td>H3.4</td>
+<td>U5.43（PB7 / I2C1_SDA）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>0.96 寸 OLED 模块，SSD1306，I²C 地址通常 0x3C；</li>
+<li>用 3.3 V，不要接 5 V；</li>
+<li>模块自带 4.7k/10k 上拉；如果没有，在 SCL/SDA 各加 4.7k 到 +3V3；</li>
+<li><strong>H3 是板上的 4P 座子，OLED1 是模块本身</strong>（插在 H3 上）。网表里 <code>OLED1</code> 不在任何网络、真正接的是 <code>H3</code>，这是“模块 vs 板座”的区别，不是漏接。BOM 里要同时有模块和座子（见第 09 章）。</li>
+</ul>
+<blockquote>
+<p>常见 4P 顺序是 <code>GND / VCC / SCL / SDA</code>，也有 <code>VCC / GND / SCL / SDA</code>。买之前看模块丝印；如果顺序不同，H3.1/H3.2 对调。</p>
+</blockquote>
+<h2 id="72">7.2　按键</h2>
+<h3 id="sw2mode-sw3action">SW2（MODE）和 SW3（ACTION）</h3>
+<table>
+<thead>
+<tr>
+<th>从</th>
+<th>到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SW2.1、SW2.2</td>
+<td>U5.18（PB0）</td>
+</tr>
+<tr>
+<td>SW2.3、SW2.4</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SW3.1、SW3.2</td>
+<td>U5.19（PB1）</td>
+</tr>
+<tr>
+<td>SW3.3、SW3.4</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>C16 100 nF</td>
+<td>PB0 ↔ GND</td>
+</tr>
+<tr>
+<td>C17 100 nF</td>
+<td>PB1 ↔ GND</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>用 MCU 内部上拉，按下拉低，<strong>不需要外部上拉</strong>；</li>
+<li>4 脚轻触开关内部 1-2 通、3-4 通，按下时两组接通；按对角分组接；</li>
+<li>100 nF 硬件消抖 + 软件 10–20 ms 去抖；</li>
+<li>网络名建议 <code>KEY_MODE</code> / <code>KEY_ACTION</code>（网表里目前是 <code>SW2</code> / <code>SW3</code>，和位号同名，容易混）。</li>
+</ul>
+<h3 id="sw1">SW1（复位）</h3>
+<p>见第 04 章：U5.7 NRST、R14 10k、C15 100 nF、SW1。</p>
+<h3 id="led2">LED2（状态灯）</h3>
+<pre><code>+3V3 ── R5 1k ── LED2 阳极 ── LED2 阴极 ── U5.2 (PC13)
+</code></pre>
+<p>PC13 低电平点亮，1 kΩ 约 1.5 mA。</p>
+<h2 id="73_1">7.3　调试接口</h2>
+<table>
+<thead>
+<tr>
+<th>接口</th>
+<th>位号</th>
+<th>脚</th>
+<th>接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SWD</td>
+<td>H1（4P 弯针）</td>
+<td>1/2/3/4</td>
+<td>+3V3 / SWDIO / SWCLK / GND</td>
+</tr>
+<tr>
+<td>UART</td>
+<td>H2（4P 直针）</td>
+<td>1/2/3/4</td>
+<td>+3V3 / TX / RX / GND</td>
+</tr>
+<tr>
+<td>BOOT0</td>
+<td>H4（2P）</td>
+<td>1/2</td>
+<td>BOOT0 / +3V3</td>
+</tr>
+<tr>
+<td>测试点</td>
+<td>5V_IN、+3V3、gnd1</td>
+<td>2P（两脚短接）</td>
+<td>对应网络</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>H1 弯针放在板边，针朝板外；</li>
+<li>H2 直针，接 CH340 模块；TX/RX 交叉；</li>
+<li>H4 平时不插跳线帽；</li>
+<li>测试点最好改成 1P 焊盘/TP1–TP3，2P 两脚短接只是临时做法。</li>
+</ul>
+<h2 id="74_1">7.4　输入端子</h2>
+<ul>
+<li>板上用 <strong>U2（KF301-5.0-3P）</strong>：1 VIN、2 GND、3 FIN；</li>
+<li>两路<strong>共地</strong>，GND 在中间，VIN 和 FIN 分开；</li>
+<li>想更像万用表，可把 U2 换成面板 4 mm 接线柱/香蕉座：V（红）、COM（黑）、F（黄），背面焊片引 20 AWG 线到 U2 的 1/2/3；</li>
+<li>只求“能用”：保留 KF301，三根线拧进去，另一头接鳄鱼夹/表笔；</li>
+<li>你那条 DC 公头转双鳄鱼夹的线适合当<strong>电源线</strong>（插 J1）；做测量线只有两芯，只能一路，且和电源座同型容易插错，不建议。</li>
+</ul>
+<h2 id="75-usb">7.5　为什么第一版不加 USB</h2>
+<ul>
+<li>4P UART + 外接 CH340 已经够调试/校准；</li>
+<li>板载 USB 要加 CH340、USB 座、ESD、VBUS 防倒灌，USB-C 16 脚手焊难度高；</li>
+<li>对测量精度没有帮助；</li>
+<li>v2 想要“一根线”再上 micro-USB + CH340N。</li>
+</ul>
+<h2 id="76-242-oled-tft">7.6　为什么不换 2.42" OLED / TFT / 墨水屏</h2>
+<ul>
+<li><strong>2.42" I²C OLED</strong>：同分辨率、同 4 针，只是更大，可以作为外壳升级；</li>
+<li><strong>2.4" SPI TFT</strong>：彩色、能画曲线，但 F103C8 只有 20 KB RAM，320×240×2 要 150 KB，不能整屏帧缓冲；固件工作量大；</li>
+<li><strong>墨水屏</strong>：刷新 0.3–2 s，不适合实时读数；无背光；刷新寿命有限；</li>
+<li><strong>LCD1602/2004</strong>：字符少，信息密度低。</li>
+</ul>
+<p>第一版先 0.96" OLED，把测量链路跑通；显示可以后面升级。</p>
+<h2 id="77">7.7　网表核对</h2>
+<pre><code>I2C1_SCL : H3.3  U5.42
+I2C1_SDA : H3.4  U5.43
+SW2      : C16.1 SW2.1 SW2.2 U5.18
+SW3      : C17.2 SW3.1 SW3.2 U5.19
+SWDIO    : H1.2  U5.34
+SWCLK    : H1.3  U5.37
+USART1_TX: H2.2  U5.30
+USART1_RX: H2.3  U5.31
+BOOT0    : H4.1  R15.2 U5.44
+PC13     : LED2.1 U5.2
+</code></pre>
+<h2 id="78">7.8　检查清单</h2>
+<ul>
+<li>[ ] H3 引脚顺序和 OLED 模块丝印一致（3.3 V）</li>
+<li>[ ] H1/H2 公母和线匹配；H1 弯针方向朝板外</li>
+<li>[ ] 按键 4 脚分组正确，C16/C17 到 GND</li>
+<li>[ ] SW1 复位、LED2 极性</li>
+<li>[ ] H4 是 BOOT0，不插跳线帽</li>
+<li>[ ] 测试点/位号统一</li>
+<li>[ ] 输入端子 1/2/3 对应 VIN/GND/FIN</li>
+<li>[ ] OLED1 是模块、H3 是座子；BOM 两者都要有</li>
+</ul>
+<hr />
+<p>下一章：<a href="第2篇_双通道测量仪实战/08_网表复核.md">网表复核：让连接自己说话</a></p>
+<hr />
+<h1 id="2-08">第 2 篇 08　网表复核：让连接自己说话</h1>
+<blockquote>
+<p>截图会骗人，网表不会。这一章教你把导出的网表当成“唯一真相”，逐行核对每一块电路。</p>
+</blockquote>
+<h2 id="81_2">8.1　网表是什么</h2>
+<p>立创 EDA 可以导出 <code>.tel</code>（Telesis）网表。它只有两段：</p>
+<pre><code>$PACKAGES
+C0603 ! C0603 ! 100nF ; C2 C4 C5 ...
+LQFP-48_... ! LQFP-48_... ! '{Value}' ; U5
+$NETS
+'+3V3' ; C3.1 C4.1 U1.2 U1.4 U5.1 U5.24 U5.36 U5.48 ...
+'GND' ; C1.2 C2.2 U5.8 U5.23 ...
+'OSC_IN' ; C13.1 U5.5 U6.2
+$END
+</code></pre>
+<ul>
+<li><code>$PACKAGES</code>：封装 ! 焊盘/封装名 ! 值 ; 位号；</li>
+<li><code>$NETS</code>：<code>网络名 ; 引脚.脚 ...</code>；</li>
+<li>同一个网络的引脚写在一行；换行只是排版；</li>
+<li>没有出现在任何网络里的引脚，就是悬空。</li>
+</ul>
+<blockquote>
+<p>只看“网络名”不够，要看<strong>每个网络的成员</strong>。比如 <code>OSC_IN</code> 应该有 U5.5、U6.2、C13.1 三个成员；少一个就是没接。</p>
+</blockquote>
+<h2 id="82_2">8.2　导出与核对步骤</h2>
+<ol>
+<li>原理图 → 检查/ERC → 导出网表（Telesis）；</li>
+<li>打开 <code>.tel</code>，从 <code>$NETS</code> 开始看；</li>
+<li>按“块”核对：电源、MCU、电压、频率、HMI；</li>
+<li>对每一块，先写出“应该有哪些成员”，再和网表逐行对；</li>
+<li>再查“不该有的”：重复位号、自动网络名、单脚网络、值/型号为空；</li>
+<li>有疑问就回原理图<strong>高亮那个网络</strong>，看是不是真的连上了；</li>
+<li>改动后重新导出，再核。</li>
+</ol>
+<h2 id="83_2">8.3　最终网表里应该有的关键网络</h2>
+<pre><code>+3V3     : +3V1.1/+3V1.2, C3.1, C4.1, C7.1, C8.2, C11.2, C18.1, C19.1, C20.1, C21.1,
+           D2.2, D3.2, D4.2, H1.1, H2.1, H3.2, H4.2, R1.2, R5.2, R6.2, R7.2,
+           R13.2, R14.1, U1.2, U1.4, U3.8, U4.5, U5.1, U5.24, U5.36, U5.48
++5V_IN   : 5V_IN.1/2, C1.1, C2.1, D1.1, U1.3
++5V_RAW  : D1.2, J1.1
+GND      : C1.2, C2.2, C3.2, C4.2, C5.1, C6.1, C7.2, C8.1, C10.2, C11.1, C12.2,
+           C13.2, C14.2, C15.2, C16.2, C17.1, C18.2, C19.2, C20.2, C21.2, C22.2,
+           C23.2, D2.1, D3.1, D4.1, gnd1.1/2, H1.4, H2.4, H3.1, J1.2/3, LED1.1,
+           R4.2, R10.1, R11.1, R15.1, R16.1, SW1.3/4, SW2.3/4, SW3.3/4, U1.1,
+           U2.2, U3.4, U3.5, U4.2, U5.8, U5.23, U5.35, U5.47
+VDDA     : C22.1, C23.1, R13.1, U5.9
+OSC_IN   : C13.1, U5.5, U6.2
+OSC_OUT  : C12.1, U5.6, U6.1
+NRST     : C15.1, R14.2, SW1.1/2, U5.7
+BOOT0    : H4.1, R15.2, U5.44
+BOOT1    : R16.2, U5.20
+SWDIO    : H1.2, U5.34
+SWCLK    : H1.3, U5.37
+USART1_TX: H2.2, U5.30
+USART1_RX: H2.3, U5.31
+I2C1_SCL : H3.3, U5.42
+I2C1_SDA : H3.4, U5.43
+FIN      : C9.1, U2.3
+IN+      : D4.3, R7.1, R8.1, R9.1, R11.2, U4.3
+IN-      : C10.1, R6.1, R10.2, U4.4
+OUT      : R9.2, R12.2, U4.1
+TIM2_CH1 : C14.1, R12.1, U5.10
+ADC1_IN1 : C6.2, D2.3, R3.2, U5.11
++3V3...  : （电压通道的 VIN/V_DIV 等见第 05 章）
+</code></pre>
+<blockquote>
+<p>网表里的 <code>$1N86</code>、<code>$1N117</code> 等自动名，最好在图里加网络标签改成 <code>V_DIV</code>、<code>AC_IN</code> 等；不改成也能工作，但看网表时容易懵。</p>
+</blockquote>
+<h2 id="84_2">8.4　真实错误案例</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>症状（网表里看到）</th>
+<th>原因</th>
+<th>修复</th>
+<th>教训</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>+5V_RAW</code> 里有 <code>J1.1</code> 和 <code>DC2.1</code></td>
+<td>复制了一个 DC 座没删</td>
+<td>删掉 DC2</td>
+<td>复制器件后检查位号/网络</td>
+</tr>
+<tr>
+<td>2</td>
+<td>U1 符号 1 脚写 <code>ADJ(GND)</code></td>
+<td>用了 ADJ 版符号，BOM 可能买错</td>
+<td>确认买 AMS1117-3.3</td>
+<td>固定/可调版本不能混</td>
+</tr>
+<tr>
+<td>3</td>
+<td>U1.4 不在任何网络</td>
+<td>TAB 焊盘悬空</td>
+<td>U1.4 → +3V3</td>
+<td>SOT-223 第 4 脚是散热片=输出</td>
+</tr>
+<tr>
+<td>4</td>
+<td>U6、C12、C13 不在任何网络</td>
+<td>晶振块忘了接</td>
+<td>接 5/6 脚和两颗电容</td>
+<td>每块画完导网表</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>C14.2</code> 与 <code>C15.1</code> 形成一个孤立网络</td>
+<td>VDDA 两颗电容接成串联</td>
+<td>改并联</td>
+<td>电容“并联到地”不要画成串联</td>
+</tr>
+<tr>
+<td>6</td>
+<td>只画到电源时，NRST/BOOT/SWD 都不在</td>
+<td>还没画到那一块</td>
+<td>按步骤继续，不要误判</td>
+<td>分阶段验收，别提前算总账</td>
+</tr>
+<tr>
+<td>7</td>
+<td>SW1.1/2 在 NRST、3/4 在 GND</td>
+<td>4 脚开关分组</td>
+<td>保持</td>
+<td>1-2 通、3-4 通，按对角接</td>
+</tr>
+<tr>
+<td>8</td>
+<td>LED1.1 在 GND、LED1.2 经 R1 到 3V3</td>
+<td>LED 符号 1/2 脚方向</td>
+<td>看三角形，阴极接 GND</td>
+<td>不同库脚号可能相反</td>
+</tr>
+<tr>
+<td>9</td>
+<td>分压在 U9.4，反馈在 U9.3</td>
+<td>运放输入接反</td>
+<td>分压→3（+），反馈 1→2（−）</td>
+<td>先看符号加减号</td>
+</tr>
+<tr>
+<td>10</td>
+<td>A 路 U9.1、B 路 U10.2 两个位号</td>
+<td>放了两颗芯片</td>
+<td>一颗双运放应 U3.1/U3.2</td>
+<td>多单元器件要共用位号</td>
+</tr>
+<tr>
+<td>11</td>
+<td>D2/D3 的 2 脚接 GND、1 脚接 +3V3</td>
+<td>BAT54S 方向反</td>
+<td>1 脚 GND、2 脚 +3V3、3 脚信号</td>
+<td>看三角形，别按“上负下正”</td>
+</tr>
+<tr>
+<td>12</td>
+<td>信号在 U10.4，U10.3 只有 R16</td>
+<td>比较器输入接反 + 没参考</td>
+<td>信号→3（+），参考→4（−）</td>
+<td>比较器与运放同样有 +/-</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>TIM2_CH1</code> 只有 U5.10，<code>OUT</code> 只有 U4.1/R9/R12</td>
+<td>输出没接 PA0</td>
+<td>U4.1→R12→U5.10</td>
+<td>每块都要有“输出到 MCU”</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>C16</code>/<code>C17</code> 与 <code>C18</code> 疑似重号</td>
+<td>标注混乱</td>
+<td>以最终网表为准</td>
+<td>位号唯一</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>OLED1</code> 不在任何网络</td>
+<td>模块 vs 座子</td>
+<td>H3 接 I2C；OLED1 是模块</td>
+<td>模块插在座上，座子才是电气件</td>
+</tr>
+</tbody>
+</table>
+<h2 id="85">8.5　网表审查模板</h2>
+<pre><code>[块名]
+网络        应为成员                         实际    通过?
+VIN         U2.1 R2.1                        ___     ___
+V_DIV       R2.2 R4.1 C5.2 D3.3 U3.3          ___     ___
+VOUT        U3.1 U3.2 R3.1                    ___     ___
+ADC1_IN1    R3.2 C6.2 D2.3 U5.11              ___     ___
+...
+</code></pre>
+<h2 id="86">8.6　一句话</h2>
+<p><strong>每画完一块，导一次网表，核一次“应该有哪些成员”；不要等全部画完再查。</strong> 网表能抓到 90% 的“截图上看不出来”的错误。</p>
+<hr />
+<p>下一章：<a href="第2篇_双通道测量仪实战/09_封装与BOM.md">封装与 BOM</a></p>
+<hr />
+<h1 id="2-09-bom">第 2 篇 09　封装与 BOM</h1>
+<blockquote>
+<p>原理图只决定“谁连谁”，封装决定“焊在板上的长什么样”，BOM 决定“买什么”。三者任何一个错了，板子都开不了机。</p>
+</blockquote>
+<h2 id="91">9.1　最终封装清单</h2>
+<table>
+<thead>
+<tr>
+<th>位号</th>
+<th>器件</th>
+<th>封装</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U1</td>
+<td>AMS1117-3.3</td>
+<td>SOT-223-3（含第 4 脚散热片）</td>
+<td>第 4 脚必须焊盘在 +3V3</td>
+</tr>
+<tr>
+<td>U2</td>
+<td>KF301-5.0-3P</td>
+<td>3P 5.08 接线端子</td>
+<td>1 VIN / 2 GND / 3 FIN</td>
+</tr>
+<tr>
+<td>U3</td>
+<td>MCP6002</td>
+<td>SOIC-8</td>
+<td>1.27 mm 间距</td>
+</tr>
+<tr>
+<td>U4</td>
+<td>TLV3201</td>
+<td>SOT-23-5</td>
+<td>0.95 mm 间距</td>
+</tr>
+<tr>
+<td>U5</td>
+<td>STM32F103C8T6</td>
+<td>LQFP-48（0.5 mm）</td>
+<td>手焊难点</td>
+</tr>
+<tr>
+<td>U6</td>
+<td>8 MHz 晶振</td>
+<td>HC-49S（直插）</td>
+<td>CL=18 pF</td>
+</tr>
+<tr>
+<td>J1</td>
+<td>DC-005</td>
+<td>直插</td>
+<td>5.5×2.1</td>
+</tr>
+<tr>
+<td>D1</td>
+<td>SS34</td>
+<td>SMA</td>
+<td>防反接</td>
+</tr>
+<tr>
+<td>D2/D3/D4</td>
+<td>BAT54S</td>
+<td>SOT-23</td>
+<td>3 个钳位</td>
+</tr>
+<tr>
+<td>H1</td>
+<td>SWD 4P</td>
+<td>2.54 弯针（H-M）</td>
+<td>板边，针朝外</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>UART 4P</td>
+<td>2.54 直针（V-M）</td>
+<td>CH340</td>
+</tr>
+<tr>
+<td>H3</td>
+<td>OLED 4P</td>
+<td>2.54 直针（V-M）</td>
+<td>接 OLED 模块</td>
+</tr>
+<tr>
+<td>H4</td>
+<td>BOOT0 2P</td>
+<td>2.54 直针</td>
+<td>跳线</td>
+</tr>
+<tr>
+<td>5V_IN/+3V3/gnd1</td>
+<td>测试点</td>
+<td>2P 排针（两脚短接）</td>
+<td>可改 1P/TP</td>
+</tr>
+<tr>
+<td>SW1/SW2/SW3</td>
+<td>6×6 轻触</td>
+<td>直插 4P</td>
+<td>复位/MODE/ACTION</td>
+</tr>
+<tr>
+<td>OLED1</td>
+<td>0.96" OLED 模块</td>
+<td>4P</td>
+<td>插在 H3 上，不是板上焊的芯片</td>
+</tr>
+<tr>
+<td>SCREW1–4</td>
+<td>M3 螺丝/安装孔</td>
+<td>M3</td>
+<td>四角</td>
+</tr>
+</tbody>
+</table>
+<h2 id="92">9.2　封装极性与一脚</h2>
+<table>
+<thead>
+<tr>
+<th>器件</th>
+<th>怎么认</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>电解电容 C1/C3</td>
+<td>长脚/“+”标记</td>
+<td>负压电路才需要 + 接 GND；本板是正压，+ 接电源</td>
+</tr>
+<tr>
+<td>LED1/LED2</td>
+<td>三角形指向阴极，阴极有平边/短脚</td>
+<td>不要死记 1/2 脚，看三角形</td>
+</tr>
+<tr>
+<td>二极管 D1</td>
+<td>条纹端是阴极</td>
+<td>阳极朝输入</td>
+</tr>
+<tr>
+<td>BAT54S D2/D3/D4</td>
+<td>pin1 阳极、pin2 阴极、pin3 公共</td>
+<td>1 GND、2 +3V3、3 信号</td>
+</tr>
+<tr>
+<td>SOT-223 U1</td>
+<td>第 1 脚 GND、第 2 脚 VOUT、第 3 脚 VIN、散热片 VOUT</td>
+<td>第 4 脚焊盘在 +3V3</td>
+</tr>
+<tr>
+<td>LQFP48 U5</td>
+<td>圆点/缺角是 1 脚</td>
+<td>0.5 mm 间距，别焊反</td>
+</tr>
+<tr>
+<td>4 脚轻触开关</td>
+<td>1-2 通、3-4 通</td>
+<td>按对角分组</td>
+</tr>
+<tr>
+<td>连接器</td>
+<td>1 脚方焊盘/丝印标记</td>
+<td>1 脚别反</td>
+</tr>
+</tbody>
+</table>
+<h2 id="93-bom">9.3　BOM 的字段</h2>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Designator</td>
+<td>位号，不能重复</td>
+</tr>
+<tr>
+<td>Value</td>
+<td>值（10uF、100K…）</td>
+</tr>
+<tr>
+<td>Footprint</td>
+<td>封装</td>
+</tr>
+<tr>
+<td>Manufacturer Part</td>
+<td>原厂型号</td>
+</tr>
+<tr>
+<td>Manufacturer</td>
+<td>厂家</td>
+</tr>
+<tr>
+<td>Supplier Part</td>
+<td>立创编号（下单用）</td>
+</tr>
+<tr>
+<td>Quantity</td>
+<td>数量</td>
+</tr>
+</tbody>
+</table>
+<h2 id="94-bom">9.4　最终 BOM（节选）</h2>
+<table>
+<thead>
+<tr>
+<th>数量</th>
+<th>值/型号</th>
+<th>位号</th>
+<th>封装</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>AMS1117-3.3</td>
+<td>U1</td>
+<td>SOT-223</td>
+</tr>
+<tr>
+<td>1</td>
+<td>KF301-5.0-3P</td>
+<td>U2</td>
+<td>3P 5.08</td>
+</tr>
+<tr>
+<td>1</td>
+<td>MCP6002T-I/SN</td>
+<td>U3</td>
+<td>SOIC-8</td>
+</tr>
+<tr>
+<td>1</td>
+<td>TLV3201AIDBVR</td>
+<td>U4</td>
+<td>SOT-23-5</td>
+</tr>
+<tr>
+<td>1</td>
+<td>STM32F103C8T6</td>
+<td>U5</td>
+<td>LQFP-48</td>
+</tr>
+<tr>
+<td>1</td>
+<td>8 MHz / 18 pF</td>
+<td>U6</td>
+<td>HC-49S</td>
+</tr>
+<tr>
+<td>1</td>
+<td>DC-005</td>
+<td>J1</td>
+<td>直插</td>
+</tr>
+<tr>
+<td>1</td>
+<td>SS34</td>
+<td>D1</td>
+<td>SMA</td>
+</tr>
+<tr>
+<td>3</td>
+<td>BAT54SLT1G</td>
+<td>D2/D3/D4</td>
+<td>SOT-23</td>
+</tr>
+<tr>
+<td>4</td>
+<td>HDR 2P</td>
+<td>5V_IN/+3V3/gnd1/H4</td>
+<td>2.54</td>
+</tr>
+<tr>
+<td>1</td>
+<td>SWD 4P 弯针</td>
+<td>H1</td>
+<td>2.54 H-M</td>
+</tr>
+<tr>
+<td>2</td>
+<td>UART/OLED 4P 直针</td>
+<td>H2/H3</td>
+<td>2.54 V-M</td>
+</tr>
+<tr>
+<td>3</td>
+<td>6×6×5 轻触</td>
+<td>SW1/SW2/SW3</td>
+<td>直插 4P</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0.96" OLED 4P</td>
+<td>OLED1</td>
+<td>模块</td>
+</tr>
+<tr>
+<td>1</td>
+<td>10 µF/16 V</td>
+<td>C1</td>
+<td>直插 φ5</td>
+</tr>
+<tr>
+<td>1</td>
+<td>22 µF/10 V</td>
+<td>C3</td>
+<td>直插 φ5</td>
+</tr>
+<tr>
+<td>8</td>
+<td>100 nF</td>
+<td>C2/C4/C11/C15/C19/C20/C21/C22</td>
+<td>0603</td>
+</tr>
+<tr>
+<td>8</td>
+<td>100 nF</td>
+<td>C5/C6/C7/C8/C9/C10/C16/C17</td>
+<td>0603</td>
+</tr>
+<tr>
+<td>2</td>
+<td>27 pF</td>
+<td>C12/C13</td>
+<td>0603</td>
+</tr>
+<tr>
+<td>1</td>
+<td>100 pF</td>
+<td>C14</td>
+<td>0603</td>
+</tr>
+<tr>
+<td>1</td>
+<td>10 µF</td>
+<td>C18</td>
+<td>0603</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1 µF</td>
+<td>C23</td>
+<td>0603</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1 kΩ</td>
+<td>R1/R3/R5/R8</td>
+<td>0603</td>
+</tr>
+<tr>
+<td>4</td>
+<td>100 kΩ</td>
+<td>R2/R7/R9/R11</td>
+<td>0603</td>
+</tr>
+<tr>
+<td>6</td>
+<td>10 kΩ</td>
+<td>R4/R6/R10/R14/R15/R16</td>
+<td>0603</td>
+</tr>
+<tr>
+<td>1</td>
+<td>100 Ω</td>
+<td>R12</td>
+<td>0603</td>
+</tr>
+<tr>
+<td>1</td>
+<td>10 Ω</td>
+<td>R13</td>
+<td>0603</td>
+</tr>
+<tr>
+<td>4</td>
+<td>M3 螺丝/安装孔</td>
+<td>SCREW1–4</td>
+<td>M3</td>
+</tr>
+</tbody>
+</table>
+<h2 id="95-bom">9.5　BOM 复核：这个项目抓到的真实问题</h2>
+<blockquote>
+<p><strong>公开版说明</strong>：下面记录的是 2026-12-11 原始 BOM 的问题，保留下来作为案例。仓库里已提供修正版 <code>assets/BOM_修正版.xlsx</code>（以及 CSV 和 <code>BOM_修正说明.md</code>）；原始版在 <code>assets/最终BOM_2026-12-11.xlsx</code>。</p>
+</blockquote>
+<p><strong>① 27 pF 的料号是 100 nF</strong></p>
+<p>最终 BOM 里：</p>
+<ul>
+<li>C12/C13：Value=27 pF，但 Manufacturer Part=<code>FCC0603B104K500CT</code>（100 nF）；</li>
+<li>C18：Value=10 µF，但 MPN 仍是 100 nF；</li>
+<li>C23：Value=1 µF，但 MPN 仍是 100 nF。</li>
+</ul>
+<p>手焊按 Value 买没问题；<strong>SMT/采购按 MPN 就会贴错</strong>。修复：重新选料，把 MPN/Supplier Part 改成对应容值。</p>
+<p><strong>② H3 没有单独出现在 BOM 里</strong></p>
+<p>BOM 有 H1（SWD 弯针）、H2（UART 直针），但 <strong>H3（OLED 4P）没有单独一行</strong>；OLED1 是模块，不等于板上的座子。</p>
+<ul>
+<li>如果 H3 是板上的 4P 座，必须补上；</li>
+<li>同时确认 H3 公母和 OLED 模块匹配（模块公针→板母座；模块母座→板公针）。</li>
+</ul>
+<p><strong>③ 很多 MPN/Supplier Part 为空</strong></p>
+<p>R1–R13、LED1/LED2、OLED1、C5–C10/C16/C17、C14 等没有厂家型号/立创编号；立创 BOM 下单前要补齐，否则采购要手挑。</p>
+<p><strong>④ H1 是弯针，H2/H3 是直针</strong></p>
+<p>BOM 里 H1=<code>HDR-TH_4P-P2.54-H-M-W10.3</code>（弯针），H2/H3=<code>HDR-TH_4P-P2.54-V-M</code>（直针）。别买成同一个方向。</p>
+<p><strong>⑤ 测试点与 H4 是 2P 排针</strong></p>
+<p><code>5V_IN/+3V3/gnd1</code> 都是 2P 且两脚短接，只是临时做法；下一版改 1P 测试点或 TP1–TP3。</p>
+<h2 id="96-bom">9.6　BOM 检查清单</h2>
+<ul>
+<li>[ ] 每个位号都有 Value/封装</li>
+<li>[ ] 没有 <code>{Value}</code></li>
+<li>[ ] 没有重复位号</li>
+<li>[ ] MPN 和 Value 一致（重点 C12/C13/C18/C23）</li>
+<li>[ ] H3/OLED 的公母和数量对</li>
+<li>[ ] H1 弯针、H2/H3 直针</li>
+<li>[ ] 电解/二极管/LED 极性</li>
+<li>[ ] 连接器 1 脚</li>
+<li>[ ] 数量 = 焊接数量 + 备件</li>
+<li>[ ] 导出 BOM 后再人工过一遍</li>
+</ul>
+<hr />
+<p>下一章：<a href="第2篇_双通道测量仪实战/10_PCB布局.md">PCB 布局</a></p>
+<hr />
+<h1 id="2-10-pcb">第 2 篇 10　PCB 布局</h1>
+<blockquote>
+<p>布局决定 “线好不好走、噪声大不大”。先摆后布：连接器靠边、模拟靠输入、MCU 居中、数字靠外、晶振贴脚。</p>
+</blockquote>
+<h2 id="101_1">10.1　板子规格</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>尺寸</td>
+<td>70 × 50 mm</td>
+</tr>
+<tr>
+<td>层数</td>
+<td>2 层</td>
+</tr>
+<tr>
+<td>板厚</td>
+<td>1.6 mm</td>
+</tr>
+<tr>
+<td>铜厚</td>
+<td>1 oz</td>
+</tr>
+<tr>
+<td>表面处理</td>
+<td>喷锡</td>
+</tr>
+<tr>
+<td>安装孔</td>
+<td>4 × M3（SCREW1–4），四角</td>
+</tr>
+<tr>
+<td>阻焊/丝印</td>
+<td>蓝/白（或绿/白）</td>
+</tr>
+<tr>
+<td>最小线宽/间距</td>
+<td>0.2 mm / 0.2 mm（按厂家能力）</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="最终 PCB 布局（已裁掉编辑器界面）" src="assets/最终PCB布局.png" /></p>
+<h2 id="102_1">10.2　分区</h2>
+<pre><code>┌──────────────────────────────────────────────┐
+│ SCREW1                                 SCREW2 │
+│  J1 DC     U1 LDO   C1 C2 C3 C4     H3/OLED1  │
+│  U2 KF301   U3 电压  U4 频率   SW2  SW3       │
+│  VIN/GND/FIN D2/D3  D4        MODE ACTION     │
+│   C5 C6     R2 R4    C9 C10                   │
+│  ┌─────────────────────────────┐  H1 SWD       │
+│  │ U5 MCU      U6 晶振          │  H2 UART      │
+│  │ C7 C8 C11 C18 C19 C20 C21   │  SW1 RESET    │
+│  └─────────────────────────────┘               │
+│ SCREW3                                 SCREW4 │
+└──────────────────────────────────────────────┘
+</code></pre>
+<ul>
+<li>左边：电源入口、输入端子、模拟前端（U2、U3、U4、D2/D3/D4、R2/R4 等）；</li>
+<li>中间：U5、U6 和去耦；</li>
+<li>上边：H3 + OLED1；</li>
+<li>右边/下边：SW1–SW3、H1 SWD、H2 UART。</li>
+</ul>
+<h2 id="103">10.3　摆放顺序</h2>
+<ol>
+<li><strong>安装孔</strong>四角；</li>
+<li><strong>连接器</strong>：J1、U2、H1、H2、H3、SW1–SW3，先靠板边；</li>
+<li><strong>U1 LDO</strong> 靠近 J1；C1/C2 贴输入，C3/C4 贴输出；</li>
+<li><strong>U5</strong> 放中间；U6 贴 5/6 脚；</li>
+<li><strong>U3</strong> 靠近 U2.1，R2/R4/C5/D3 围着它；</li>
+<li><strong>U4</strong> 靠近 U2.3，C9/R8/R7/R11/R9/D4 围着它；</li>
+<li><strong>去耦</strong>：每个 VDD 的 100 nF 贴脚；C18 10 µF 近 U5；C22/C23 贴 9 脚；</li>
+<li><strong>RST/BOOT</strong>：R14/C15/SW1 贴 NRST；R15/R16/H4 贴 BOOT0/BOOT1；</li>
+<li><strong>测试点/丝印</strong>最后放。</li>
+</ol>
+<h2 id="104">10.4　关键位置的“为什么”</h2>
+<h3 id="u6-c12c13">晶振 U6 + C12/C13</h3>
+<ul>
+<li>贴 U5 的 5/6 脚，OSC 线总长 <strong>&lt;10 mm</strong>；</li>
+<li>不打过孔、不分叉、无长 stub；</li>
+<li>下面不走信号线；底层地完整；</li>
+<li>周围铺地、过孔围一圈（guard ring）；</li>
+<li>晶振本体下面可以按封装 keepout 挖空顶层，<strong>底层地不要挖</strong>；</li>
+<li>离板边 ≥5 mm，远离 LDO/30 V 输入/比较器输出。</li>
+</ul>
+<blockquote>
+<p>这一版一开始把 U6 放在芯片下方，OSC 线沿 7–12 脚边缘走，长且和 NRST/VDDA 平行；后来把 U6 挪到 5/6 脚外侧、加 keepout 和地环，OSC 线缩短。最终布局见 assets 里的图。</p>
+</blockquote>
+<h3 id="nrst">NRST</h3>
+<ul>
+<li>NRST 和 OSC_OUT 相邻（6/7 脚），但 NRST 是慢信号；</li>
+<li>R14/C15 贴 7 脚，C15 的地就近打孔；</li>
+<li>NRST 走线朝下/右，不要和 OSC 并行，不要从晶振下面过；</li>
+<li>8 脚 VSSA 就地打孔，当 NRST 和 VDDA 之间的地屏障。</li>
+</ul>
+<h3 id="vddavssa">VDDA、VSSA</h3>
+<ul>
+<li>R13 10Ω + C22 100 nF + C23 1 µF 贴 9 脚；</li>
+<li>VSSA 8 脚就地打孔；</li>
+<li>不要让数字回流穿过模拟区。</li>
+</ul>
+<h3 id="100-nf">去耦 100 nF</h3>
+<ul>
+<li>每个 VDD 脚一颗，<strong>2 mm 内</strong>；</li>
+<li>地脚就近打孔；</li>
+<li>C18 10 µF 在 U5 旁边（可稍远 2–3 mm），不要放到 LDO 那边；</li>
+<li>不要把所有 100 nF 堆在一起。</li>
+</ul>
+<h3 id="_36">电压/频率前端</h3>
+<ul>
+<li>U3/U4 靠 U2；分压节点、IN+ 节点、参考节点尽量小；</li>
+<li>D2/D3/D4 贴对应节点；</li>
+<li>30 V 输入（U2.1→R2）走线短、离低压线 ≥0.5 mm，中间最好隔地；</li>
+<li>比较器输出 R12→PA0 短，远离晶振和 IN+。</li>
+</ul>
+<h3 id="oled">OLED / 按键 / 连接器</h3>
+<ul>
+<li>OLED1 模块用 4P 排针 H3 支撑；模块的 4 个安装孔没和板上孔对齐，<strong>只靠排针会晃</strong>；</li>
+<li>建议加尼龙柱/支架，或模块背面贴双面胶；</li>
+<li>H1 SWD 弯针在板边，针朝板外；H1 弯针是 <code>H-M</code> 封装；</li>
+<li>H2 UART 直针；H3 OLED 直针；H4 BOOT0 2P；</li>
+<li>按键在板边，面板开孔/键帽要留空间；</li>
+<li>DC 座与 KF301 插拔空间要够。</li>
+</ul>
+<h2 id="105">10.5　布局自检</h2>
+<ul>
+<li>[ ] 连接器都在板边、朝外，插拔不打架</li>
+<li>[ ] 模拟前端靠输入端子，数字在另一边</li>
+<li>[ ] 晶振贴 5/6 脚，OSC 线短</li>
+<li>[ ] 晶振下面无走线，底层地完整</li>
+<li>[ ] 每个 VDD 有 100 nF 贴脚</li>
+<li>[ ] C18 10 µF 在 U5 旁</li>
+<li>[ ] VDDA 的 R13/C22/C23 贴 9 脚</li>
+<li>[ ] 30 V 输入和低压线间距够</li>
+<li>[ ] OLED 模块固定方案</li>
+<li>[ ] 4 个安装孔/板框/丝印</li>
+<li>[ ] 先摆后布：布局截图给“教练”看一遍再布线</li>
+</ul>
+<hr />
+<p>下一章：<a href="第2篇_双通道测量仪实战/11_PCB布线.md">PCB 布线</a></p>
+<hr />
+<h1 id="2-11-pcb">第 2 篇 11　PCB 布线</h1>
+<blockquote>
+<p>布局定“谁挨着谁”，布线定“电流怎么走”。顺序：电源 → 地 → 晶振/复位 → 模拟前端 → 数字 → 丝印。</p>
+</blockquote>
+<h2 id="111">11.1　层与线宽</h2>
+<ul>
+<li>2 层：顶层走信号 + 地铺铜；底层尽量完整地；</li>
+<li>线宽：电源 0.5–0.8 mm；普通信号 0.2–0.25 mm；OSC 0.2 mm；</li>
+<li>过孔：0.3/0.6 mm（按厂家能力）；地过孔多打；</li>
+<li>间距：普通 0.2 mm；30 V 输入 ≥0.5 mm；</li>
+<li>走线角度：45° 或圆弧，少用锐角。</li>
+</ul>
+<h2 id="112">11.2　布线顺序</h2>
+<ol>
+<li><strong>电源</strong>：5 V/3.3 V 主干，先粗后细；</li>
+<li><strong>地</strong>：底层地平面 + 顶层铺地，缝合过孔；</li>
+<li><strong>晶振/复位</strong>：最短、最直；</li>
+<li><strong>模拟前端</strong>：电压/频率输入、反馈、参考、输出；</li>
+<li><strong>数字</strong>：I²C、UART、SWD、按键、OLED；</li>
+<li><strong>丝印/测试点</strong>；</li>
+<li>DRC/3D。</li>
+</ol>
+<h2 id="113">11.3　晶振布线</h2>
+<p><img alt="晶振与 keepout 布局" src="assets/晶振与keepout布局.png" /></p>
+<ul>
+<li>OSC_IN：U5.5 → U6.2、C13.1；</li>
+<li>OSC_OUT：U5.6 → U6.1、C12.1；</li>
+<li>C12/C13 的地各自就近打孔；</li>
+<li>总长 &lt;10 mm，<strong>不打过孔、不分叉、不长 stub</strong>；</li>
+<li>晶振下面不走任何信号线；</li>
+<li>顶层可 keepout 挖空；<strong>底层地完整</strong>；</li>
+<li>周围地环 + 过孔，离焊盘 ≥0.5 mm；</li>
+<li>离 NRST、VDDA、比较器输出、LDO、板边远一点；</li>
+<li>不要挂测试点。</li>
+</ul>
+<blockquote>
+<p>立创 EDA 没有“画线时强制不超过 X mm”的实时约束。看长度：选中网络/走线，在属性/状态栏看；规则里如果有“等长/网络长度”可以设，但本项目单端低速，<strong>不需要长度规则</strong>，靠摆放保证短。</p>
+</blockquote>
+<h2 id="114-nrst">11.4　NRST 布线</h2>
+<ul>
+<li>NRST 是慢信号，但仍和 OSC 相邻；</li>
+<li>R14/C15 贴 7 脚，C15 地就近打孔；</li>
+<li>走线朝下/右，和 OSC 反方向；</li>
+<li>不要和 OSC 并行，不要从晶振下面过；</li>
+<li>交叉时 90°；</li>
+<li>8 脚 VSSA 就地打孔，形成地屏障。</li>
+</ul>
+<h2 id="115">11.5　电压/频率模拟前端布线</h2>
+<h3 id="_37">电压通道</h3>
+<ul>
+<li>U2.1 → R2 → 节点（R4/C5/D3/U3.3）：短；</li>
+<li>U3.1 → R3 → 节点（C6/D2/U5.11）：短；</li>
+<li>30 V 输入和低压线间距 ≥0.5 mm；</li>
+<li>D3/D2 的地就近打孔；</li>
+<li>反馈 U3.1→U3.2 短。</li>
+</ul>
+<h3 id="_38">频率通道</h3>
+<ul>
+<li>U2.3 → C9 → R8 → IN+ 节点：短；</li>
+<li>IN+：R7/R11/R9/D4/U4.3 聚在一起；</li>
+<li>反馈 R9：U4.1 → IN+，最短，不和输入长距离平行；</li>
+<li>IN−：R6/R10/C10 贴 U4.4，C10 地就近；</li>
+<li>U4.1 → R12 → U5.10，C14 靠 U5.10；</li>
+<li>输出线远离输入、晶振；</li>
+<li>U4.5 的 C21 贴脚，3.3 V 从 LDO 输出单独拉；</li>
+<li>模拟地（U2.2、C9/C10、R6/R7/R10/R11、D4、U4.2）单点连主地；</li>
+<li>数字回流不要穿过模拟区。</li>
+</ul>
+<h2 id="116">11.6　电源与地</h2>
+<ul>
+<li>J1 → D1 → C1/C2 → U1：粗线、短；</li>
+<li>U1 → C3/C4 → 各负载：主干 0.5 mm；</li>
+<li>每个 VDD 的 100 nF 地脚就近打孔；</li>
+<li>底层地尽量完整，不要被长走线切碎；</li>
+<li>顶层铺地，多打过孔；</li>
+<li>模拟地和数字地在 U1 输出电容处单点连；</li>
+<li>晶振地环通过过孔连到底层地。</li>
+</ul>
+<h2 id="117">11.7　数字信号</h2>
+<ul>
+<li>I²C（H3.3/H3.4→U5.42/43）：短，上拉按模块；</li>
+<li>UART（H2.2/H2.3→U5.30/31）：短；</li>
+<li>SWD（H1.2/H1.3→U5.34/37）：短，H1 在板边；</li>
+<li>按键（SW2/SW3→PB0/PB1）：短，C16/C17 靠 MCU；</li>
+<li>OLED 的 3.3 V/GND 单独走，别和 MCU 的大电流共用一段。</li>
+</ul>
+<h2 id="118">11.8　布完检查</h2>
+<ul>
+<li>[ ] 晶振下面无走线、无过孔（OSC 线本身除外）</li>
+<li>[ ] OSC 线短、直、未分叉</li>
+<li>[ ] NRST 未与 OSC 并行</li>
+<li>[ ] 30 V 输入与低压线间距</li>
+<li>[ ] 每个 VDD 的去耦地孔就近</li>
+<li>[ ] 模拟前端地单点</li>
+<li>[ ] 底层地完整</li>
+<li>[ ] 差分/等长？本项目不需要</li>
+<li>[ ] DRC 0 error</li>
+<li>[ ] 3D 检查（OLED 固定、H1 方向、插拔空间）</li>
+<li>[ ] 丝印（VIN/GND/FIN、SWD、UART、BOOT0、板名/版本）</li>
+</ul>
+<hr />
+<p>下一章：<a href="第2篇_双通道测量仪实战/12_DRC_打样.md">DRC、3D 与打样</a></p>
+<hr />
+<h1 id="2-12-drc3d">第 2 篇 12　DRC、3D 与打样</h1>
+<blockquote>
+<p>DRC 只能发现“间距/线宽/短路/未连接”的一部分问题；机械、极性、BOM、封装和 3D 要人眼过。</p>
+</blockquote>
+<h2 id="121-drc">12.1　DRC 结果</h2>
+<p>最终版：</p>
+<ul>
+<li><strong>141 项检查，0 error</strong>；</li>
+<li>2 层板，70 × 50 mm；</li>
+<li>立创 EDA 里“检查 DRC”绿色通过。</li>
+</ul>
+<p>DRC 查不到/不保证的：</p>
+<ul>
+<li>OLED 模块的机械固定/开孔；</li>
+<li>连接器公母/线序；</li>
+<li>LED/电解/二极管极性；</li>
+<li>BOM 的 MPN 与 Value 是否一致；</li>
+<li>晶振/模拟布局是否真的合理；</li>
+<li>3D 干涉。</li>
+</ul>
+<h2 id="122-3d">12.2　3D 检查</h2>
+<p><img alt="最终 3D 渲染" src="assets/最终3D渲染.jpg" /></p>
+<p>看 3D 要检查：</p>
+<ul>
+<li>OLED 模块和排针/按钮/晶振的高度干涉；</li>
+<li>模块的安装孔是否和板上孔对得上（这一版没对上，只靠排针支撑，见第 10 章）；</li>
+<li>DC 座、KF301 插拔方向/空间；</li>
+<li>H1 弯针方向（针朝板外）；</li>
+<li>按键帽/面板开孔；</li>
+<li>四角安装孔；</li>
+<li>丝印是否被焊盘/器件挡住。</li>
+</ul>
+<h2 id="123">12.3　打样参数</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>层数</td>
+<td>2</td>
+</tr>
+<tr>
+<td>板厚</td>
+<td>1.6 mm</td>
+</tr>
+<tr>
+<td>铜厚</td>
+<td>1 oz</td>
+</tr>
+<tr>
+<td>表面处理</td>
+<td>喷锡（HASL）</td>
+</tr>
+<tr>
+<td>阻焊</td>
+<td>蓝/绿</td>
+</tr>
+<tr>
+<td>丝印</td>
+<td>白</td>
+</tr>
+<tr>
+<td>数量</td>
+<td>5</td>
+</tr>
+<tr>
+<td>尺寸</td>
+<td>70 × 50 mm</td>
+</tr>
+</tbody>
+</table>
+<p>立创 EDA 里当时显示参考价约 <strong>¥20 / 5 片</strong>。</p>
+<h2 id="124">12.4　下单前最后清单</h2>
+<ul>
+<li>[ ] ERC 0 error、DRC 0 error</li>
+<li>[ ] 网表与原理图一致</li>
+<li>[ ] BOM：Value/MPN 对（尤其 C12/C13/C18/C23）、H3 有、H1 弯针、H2/H3 直针</li>
+<li>[ ] 封装：SOT-223 第 4 脚、LQFP48 1 脚、LED/电解/二极管极性</li>
+<li>[ ] 3D 检查：OLED 固定、H1 方向、插拔空间</li>
+<li>[ ] 板框/安装孔/丝印</li>
+<li>[ ] 30 V 输入间距</li>
+<li>[ ] 导出 Gerber/钻孔/BOM（SMT 还要坐标）</li>
+<li>[ ] 确认 PCB 厂工艺（最小线宽/间距/孔径）</li>
+<li>[ ] 元件下单（多买 2–3 个 MCU/运放/比较器）</li>
+</ul>
+<h2 id="125">12.5　下单后</h2>
+<ul>
+<li>工厂一般 1–3 天；等板时可以先写固件、准备测试工具；</li>
+<li>收到板先目检（阻焊、丝印、孔、焊盘）；</li>
+<li>再按第 13 章分阶段焊接/上电。</li>
+</ul>
+<hr />
+<p>下一章：<a href="第2篇_双通道测量仪实战/13_焊接上电调试.md">焊接、上电与调试</a></p>
+<hr />
+<h1 id="2-13">第 2 篇 13　焊接、上电与调试</h1>
+<blockquote>
+<p>硬件从“画完”到“能用”的最后一步。原则：分阶段焊接、限流上电、每级验证。</p>
+</blockquote>
+<h2 id="131">13.1　焊接前</h2>
+<ul>
+<li>目检 PCB：阻焊、丝印、孔、焊盘；</li>
+<li>准备：恒温烙铁（300–350 °C）、助焊剂、镊子、吸锡带、万用表；</li>
+<li>先焊难焊的（LQFP48、SOT-23-5），再焊大件；</li>
+<li>LQFP48：先定位 1 脚/对角，拖焊，助焊剂 + 吸锡带清连锡；</li>
+<li>SOT-23-5：先固定一脚，再逐个焊，放大镜/手机微距检查；</li>
+<li>每级焊完洗板/目检。</li>
+</ul>
+<h2 id="132">13.2　焊接顺序</h2>
+<ol>
+<li><strong>电源</strong>：J1、D1、C1、C2、U1、C3、C4、R1、LED1；</li>
+<li><strong>MCU/晶振</strong>：U5、U6、C12/C13、C18/C19/C21、R14/C15、SW1、H4、H1/H2；</li>
+<li><strong>电压通道</strong>：U3、R2/R3/R4、C5/C6、D2/D3、C20；</li>
+<li><strong>频率通道</strong>：U4、R6–R12、C9/C10/C14/C21、D4；</li>
+<li><strong>HMI/连接器</strong>：H3、SW2/SW3、C16/C17、OLED1 座；</li>
+<li>最后插 OLED 模块、接表笔/线。</li>
+</ol>
+<blockquote>
+<p>每焊完一级，先量电源对地电阻、再上电量电压，确认后才焊下一级。</p>
+</blockquote>
+<h2 id="133">13.3　上电七步</h2>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>操作</th>
+<th>期望</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>不上电，量 5 V 对 GND、3.3 V 对 GND 电阻</td>
+<td>不是 0；3.3 V 对地几百欧以上</td>
+</tr>
+<tr>
+<td>2</td>
+<td>限流 0.1 A，接 5 V</td>
+<td>电流接近 0（只有 LED/静态）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>升到 5 V</td>
+<td>电流几十 mA 以内，不跳限流</td>
+</tr>
+<tr>
+<td>4</td>
+<td>量 +5V_IN、+3V3</td>
+<td>5 V 约 4.6 V（D1 后）；3.3 V 约 3.3 V</td>
+</tr>
+<tr>
+<td>5</td>
+<td>看 LED1</td>
+<td>亮</td>
+</tr>
+<tr>
+<td>6</td>
+<td>接 ST-Link，连 SWD</td>
+<td>能读到 ID/芯片</td>
+</tr>
+<tr>
+<td>7</td>
+<td>烧点灯程序</td>
+<td>LED2 亮/闪；串口打印</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>如果 3.3 V 不对：先断后级（或量 U1 输入/输出），确认是 LDO 还是后级短路；不要带电反复插拔。</p>
+</blockquote>
+<h2 id="134">13.4　最小系统验证</h2>
+<ol>
+<li>SWD 能连上（H1：3V3/SWDIO/SWCLK/GND）；</li>
+<li>时钟：烧一个 72 MHz 配置 + 串口打印，115200 正常；</li>
+<li>串口：H2 接 CH340，TX/RX 交叉，能收到打印；</li>
+<li>GPIO：LED2（PC13）闪；</li>
+<li>按键：SW2/SW3 能读到低电平。</li>
+</ol>
+<h2 id="135">13.5　电压通道验证</h2>
+<ol>
+<li>输入 0 V，量 U3.3（IN+）≈ 0 V，U3.1（OUT）≈ 0–20 mV；</li>
+<li>输入 5.00 V，抽头 ≈ 0.455 V，U3.1 ≈ 0.455 V；</li>
+<li>输入 30.00 V，抽头 ≈ 2.727 V，U3.1 ≈ 2.727 V；</li>
+<li>输入 30 V 时 3.3 V 轨不塌、运放不烫；</li>
+<li>反接/短路测试：用限流电源，确认 D3/D2 钳位、U3 不坏（先小电流）；</li>
+<li>ADC 读数与万用表比对，记录 5–9 点。</li>
+</ol>
+<h2 id="136">13.6　频率通道验证</h2>
+<ol>
+<li>不接信号：U4.3/IN+ ≈ 1.65 V，U4.4/IN− ≈ 1.65 V；OUT 停在 0 或 3.3 V；</li>
+<li>接 1 kHz、1 Vpp 正弦：OUT 是 1 kHz 方波，PA0 同频；</li>
+<li>接 1 MHz、1 Vpp 正弦：OUT 仍是方波；用示波器看边沿；</li>
+<li>幅度降到 100 mVpp：仍能触发；50 mVpp 开始丢周期（正常）；</li>
+<li>方波/三角波也试；</li>
+<li>记录频率读数与信号源对比。</li>
+</ol>
+<h2 id="137">13.7　校准</h2>
+<ul>
+<li>电压两点校准：接 5.00 V 和 25.00 V（或 2 个已知点），记录 ADC 原始值，算斜率/截距；</li>
+<li>校准参数存 Flash，掉电不丢；</li>
+<li>零点附近单独测试；如果 0–0.2 V 不准，考虑单独零点校准或换运放；</li>
+<li>频率：用信号源做单点/多点校准，存修正系数；</li>
+<li>记录温度/时间，重复性测试。</li>
+</ul>
+<h2 id="138">13.8　常见故障排查</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>先查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.3 V 不对</td>
+<td>U1 输入/输出、C3/C4、后级短路、D1 方向</td>
+</tr>
+<tr>
+<td>SWD 连不上</td>
+<td>H1 线序、NRST/C15、BOOT0、3.3 V、晶振</td>
+</tr>
+<tr>
+<td>程序不跑</td>
+<td>BOOT0 是否被拉高、晶振、复位、电源</td>
+</tr>
+<tr>
+<td>串口乱码</td>
+<td>波特率、时钟、TX/RX 交叉、CH340 电平</td>
+</tr>
+<tr>
+<td>电压读数偏低</td>
+<td>分压电阻、跟随器、D2/D3 钳位、ADC 源阻抗</td>
+</tr>
+<tr>
+<td>0 V 附近不准</td>
+<td>运放输出摆幅、零点校准</td>
+</tr>
+<tr>
+<td>频率不触发</td>
+<td>IN+ 信号幅度、偏置、R9/R8、参考、比较器引脚</td>
+</tr>
+<tr>
+<td>频率跳变</td>
+<td>迟滞、参考旁路、输入线、地、比较器输出振铃</td>
+</tr>
+<tr>
+<td>1 MHz 不准</td>
+<td>晶振/负载电容、比较器延迟、计数方法</td>
+</tr>
+</tbody>
+</table>
+<h2 id="139">13.9　安全检查</h2>
+<ul>
+<li>30 V 输入、限流电源；</li>
+<li>不要带电插拔信号线；</li>
+<li>两个输入共地；不同信号源注意地环；</li>
+<li>焊接时断电；</li>
+<li>电解/二极管极性。</li>
+</ul>
+<hr />
+<p>下一章：<a href="第2篇_双通道测量仪实战/14_固件与标定_待续.md">固件与标定（待续）</a></p>
+<hr />
+<h1 id="2-14">第 2 篇 14　固件与标定（待续）</h1>
+<blockquote>
+<p>硬件到这里完成了。接下来是代码：让 LED 亮、让 ADC 出数、让屏显示、让定时器数频率、让读数变准。</p>
+<p>这一章先留骨架，后面每完成一步，就在对应位置补“代码/现象/实测”。</p>
+</blockquote>
+<h2 id="141">14.1　外设与引脚</h2>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>引脚</th>
+<th>外设</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>电压采样</td>
+<td>PA1</td>
+<td>ADC1_IN1</td>
+<td>分压后 0–2.727 V</td>
+</tr>
+<tr>
+<td>频率输入</td>
+<td>PA0</td>
+<td>TIM2_CH1</td>
+<td>32 位定时器；输入捕获/外部计数</td>
+</tr>
+<tr>
+<td>OLED</td>
+<td>PB6/PB7</td>
+<td>I2C1</td>
+<td>0.96" SSD1306；地址通常 0x3C</td>
+</tr>
+<tr>
+<td>按键 MODE</td>
+<td>PB0</td>
+<td>GPIO 输入</td>
+<td>内部上拉，按下低</td>
+</tr>
+<tr>
+<td>按键 ACTION</td>
+<td>PB1</td>
+<td>GPIO 输入</td>
+<td>内部上拉，按下低</td>
+</tr>
+<tr>
+<td>状态灯</td>
+<td>PC13</td>
+<td>GPIO 输出</td>
+<td>低亮</td>
+</tr>
+<tr>
+<td>串口</td>
+<td>PA9/PA10</td>
+<td>USART1</td>
+<td>115200 8N1</td>
+</tr>
+<tr>
+<td>SWD</td>
+<td>PA13/PA14</td>
+<td>SWD</td>
+<td>下载/调试</td>
+</tr>
+<tr>
+<td>晶振</td>
+<td>PD0/PD1</td>
+<td>HSE</td>
+<td>8 MHz，PLL×9=72 MHz</td>
+</tr>
+</tbody>
+</table>
+<h2 id="142-6">14.2　固件分 6 步</h2>
+<ol>
+<li><strong>时钟 + 串口</strong>：HSE 8 MHz → 72 MHz；USART1 115200；打印 <code>hello</code>；</li>
+<li><strong>GPIO/按键/LED</strong>：LED2 闪；SW2/SW3 读电平 + 消抖；</li>
+<li><strong>ADC</strong>：PA1 单通道，先读 raw，再接分压；16 次平均；</li>
+<li><strong>OLED</strong>：I²C 扫描、初始化、清屏、显示字符/数字；</li>
+<li><strong>测频</strong>：先低频测周（输入捕获），再高频计数（外部时钟），最后自动切换；</li>
+<li><strong>标定 + 界面</strong>：两点校准、滤波、模式切换、串口命令。</li>
+</ol>
+<p>每一步都要有“可观测现象”，再进下一步。</p>
+<h2 id="143">14.3　测量算法（预留）</h2>
+<ul>
+<li><strong>电压</strong>：ADC 16 次平均 → 用 VDDA/Vrefint 换算 → 两点校准 <code>V = k×raw + b</code> → 滑动平均/中值滤波 → 显示；</li>
+<li><strong>频率</strong>：低频（约 &lt;20 kHz）用输入捕获测周期，多周期取平均；高频用外部计数 + 100 ms 闸门；切换点加滞回，避免来回跳；</li>
+<li><strong>误差</strong>：晶振 ±30 ppm 是时基；量化误差看闸门/周期数；比较器迟滞只影响触发，不影响频率计数值；</li>
+<li><strong>显示</strong>：电压 0.01 V 分辨率；频率 1 kHz–1 MHz 用 kHz 显示，保留合适小数位。</li>
+</ul>
+<blockquote>
+<p>具体寄存器/库函数（HAL/LL/寄存器）在后续补；先把“测周/测频”两种方法的误差和切换点写清楚。</p>
+</blockquote>
+<h2 id="144">14.4　校准</h2>
+<ul>
+<li>电压两点：V1=5.00 V、V2=25.00 V（或实际基准），记录 raw1/raw2，算 <code>k=(V2−V1)/(raw2−raw1)</code>、<code>b=V1−k×raw1</code>；</li>
+<li>零点：如 0 V 附近非线性，单独加零点修正；</li>
+<li>频率：用信号源单点/多点，存修正系数；</li>
+<li>参数存 Flash（掉电保存），带 magic/CRC；</li>
+<li>记录环境温度/日期，便于复现。</li>
+</ul>
+<h2 id="145">14.5　待补清单</h2>
+<ul>
+<li>[ ] 时钟/串口代码与现象</li>
+<li>[ ] 按键消抖状态机</li>
+<li>[ ] ADC 采样/换算</li>
+<li>[ ] OLED 驱动/界面</li>
+<li>[ ] TIM2 输入捕获（低频）</li>
+<li>[ ] TIM2 外部计数（高频）</li>
+<li>[ ] 自动切换与滞回</li>
+<li>[ ] 两点校准/Flash 存储</li>
+<li>[ ] 串口命令（<code>V</code>/<code>F</code>/<code>CAL</code> 等）</li>
+<li>[ ] 实测记录（第 3 篇 06 模板）</li>
+</ul>
+<h2 id="146">14.6　后续章节怎么接</h2>
+<p>每完成一步，建议在下面追加：</p>
+<pre><code>### 14.x  （步骤名）
+- 目标：
+- 代码/寄存器/库：
+- 现象（串口/示波器/屏幕）：
+- 踩坑：
+- 结论：
+</code></pre>
+<hr />
+<h2 id="_39">附录：本项目的“完成”定义</h2>
+<ul>
+<li>硬件：DRC 过、上电 3.3 V、SWD/UART、LED、按键、OLED、电压/频率通道都有信号；</li>
+<li>固件：能测、能显示、能校准、参数掉电保存；</li>
+<li>测试：电压/频率各 5–9 点，误差在指标内，有记录/报告；</li>
+<li>文档：原理图/PCB/BOM/测试记录能复现。</li>
+</ul>
+<p>硬件是门票，固件和标定才是成绩。</p>
+<hr />
+<h1 id="01_2">工具书 01　数据手册阅读法</h1>
+<blockquote>
+<p>画板的底气，来自“每个引脚、每个电容都能在手册里指出依据”。这一篇讲怎么查、查哪里、怎么把手册变成原理图。</p>
+</blockquote>
+<h2 id="1_2">1　先分清四类文档</h2>
+<table>
+<thead>
+<tr>
+<th>文档</th>
+<th>管什么</th>
+<th>你要查什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Datasheet（DS）</strong></td>
+<td>引脚、电气参数、封装、绝对最大值</td>
+<td>引脚定义表、电源方案图、典型应用、封装</td>
+</tr>
+<tr>
+<td><strong>Reference Manual（RM）</strong></td>
+<td>外设、时钟、启动、寄存器</td>
+<td>启动配置、复用功能、定时器位宽、时钟树</td>
+</tr>
+<tr>
+<td><strong>Application Note（AN）</strong></td>
+<td>参考设计、布局指南</td>
+<td>晶振设计（AN2867）、硬件设计指南（AN2586）</td>
+</tr>
+<tr>
+<td><strong>勘误（Errata）</strong></td>
+<td>已知问题</td>
+<td>选型/调试时扫一眼</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>不在同一份 PDF 里找所有答案。STM32 的引脚/电气在 DS，外设/启动在 RM，硬件布局在 AN。</p>
+</blockquote>
+<h2 id="2_2">2　拿到一颗新芯片，按这六步查</h2>
+<ol>
+<li><strong>找封装和引脚图</strong>：搜 <code>Pin Configuration</code> / <code>Pinout</code>，确认 1 脚、封装（LQFP48/SOT-23/SOIC-8…）。</li>
+<li><strong>圈电源脚</strong>：在引脚表里按 <code>Type = S</code>（supply）筛 VDD/VSS/VBAT/VDDA/VSSA；数清楚几个。</li>
+<li><strong>选外设脚</strong>：看 <code>Alternate function</code> / <code>Additional functions</code>，找 TIM/ADC/I2C/USART；优先默认映射，避开 JTAG/晶振/BOOT。</li>
+<li><strong>抄电源方案</strong>：搜 <code>Power supply scheme</code> / <code>Typical application</code>；每个电源脚 100 nF、总储能、模拟滤波。</li>
+<li><strong>抄时钟/复位/启动/调试</strong>：搜 <code>Oscillator</code>、<code>NRST</code>、<code>BOOT</code>、<code>SWD</code>；看参考设计。</li>
+<li><strong>写依据</strong>：每个连接写“手册哪一页/哪张表 + 为什么”；写不出来的就是没查明白。</li>
+</ol>
+<h2 id="3_2">3　引脚表怎么读</h2>
+<p>以 STM32F103C8T6（LQFP48）为例：</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pin number</td>
+<td>物理脚号</td>
+</tr>
+<tr>
+<td>Pin name</td>
+<td>名称（如 PA0-WKUP）</td>
+</tr>
+<tr>
+<td>Type</td>
+<td>I/O、S、A（电源/模拟）</td>
+</tr>
+<tr>
+<td>I/O level</td>
+<td>FT（5 V 容忍）/ TTa（3.3 V 模拟）</td>
+</tr>
+<tr>
+<td>Main function</td>
+<td>复位后默认功能</td>
+</tr>
+<tr>
+<td>Additional functions</td>
+<td>复用功能（TIM2_CH1、ADC1_IN1…）</td>
+</tr>
+</tbody>
+</table>
+<p>要点：</p>
+<ul>
+<li><strong>同一引脚可以有多个复用功能</strong>；选你需要的，并确认没被别的外设占用；</li>
+<li><code>Main function</code> 不是唯一功能，<strong>复用功能在 Additional functions</strong>；</li>
+<li>选外设时先查“默认映射”，再看“重映射”（remap），重映射可能和别的脚冲突；</li>
+<li>48/64/100 脚封装的引脚表不同，认准你的封装。</li>
+</ul>
+<h2 id="4_2">4　典型应用图怎么用</h2>
+<p>手册的 <code>Typical Application</code> / <code>Power supply scheme</code> 是<strong>原理框图</strong>，不是接线图：</p>
+<ul>
+<li>它告诉你“每个电源脚配什么电容”，你要画成 N 个独立电容；</li>
+<li>它给你参考值，你要按自己的输入/负载/精度重算；</li>
+<li>它可能省略保护/滤波，你要补；</li>
+<li>它的地/电源符号，你要换成你的网络名。</li>
+</ul>
+<p>例子：AMS1117 的典型应用是 10 µF 输入、22 µF 输出；但你要看清楚输出电容是钽/电解（ESR 稳定），不是随便一颗陶瓷。</p>
+<h2 id="5_2">5　这个项目查过的芯片（示例）</h2>
+<table>
+<thead>
+<tr>
+<th>芯片</th>
+<th>手册里看什么</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>STM32F103C8T6</td>
+<td>引脚表、电源方案、HSE、NRST、BOOT、SWD</td>
+<td>9 个电源脚；3×100 nF + 10 µF；VDDA 10Ω+1 µF+100 nF；8 MHz 晶振</td>
+</tr>
+<tr>
+<td>AMS1117-3.3</td>
+<td>Pin Configuration、Typical Application、Dropout</td>
+<td>1=GND、2=VOUT、3=VIN、4=TAB=VOUT；22 µF 电解+100 nF；dropout 约 1.1 V</td>
+</tr>
+<tr>
+<td>MCP6002</td>
+<td>Pin Configuration、Vos、共模、输出摆幅</td>
+<td>1 OUTA、2 INA−、3 INA+、4 VSS、5 INB+、6 INB−、7 OUTB、8 VDD；轨到轨；Vos 3.5 mV；3.3 V 可用</td>
+</tr>
+<tr>
+<td>TLV3201</td>
+<td>Pin Configuration、传播延迟</td>
+<td>1 OUT、2 GND、3 IN+、4 IN−、5 V+；40 ns；推挽</td>
+</tr>
+<tr>
+<td>BAT54S</td>
+<td>内部结构、引脚</td>
+<td>1 阳极、2 阴极、3 公共；钳位 1 GND、2 +3V3、3 信号</td>
+</tr>
+<tr>
+<td>8 MHz 晶振</td>
+<td>CL、C0、驱动</td>
+<td>CL=18 pF → C12/C13 27 pF；C0 7 pF max</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6_2">6　“抄—查—改”三色法</h2>
+<p>每看一个器件，问三句：</p>
+<ol>
+<li>它在手册哪一页有依据？（绿）</li>
+<li>我知道它作用，但值没算？（黄）</li>
+<li>我说不出它干嘛的？（红）</li>
+</ol>
+<p>红线清零、黄线 ≤20%，再画板。</p>
+<h2 id="7-pdf">7　PDF 搜索关键词</h2>
+<p><code>Pin Configuration</code>、<code>Pinout</code>、<code>Pin definitions</code>、<code>Alternate function</code>、<code>Power supply scheme</code>、<code>Typical application</code>、<code>Absolute maximum ratings</code>、<code>Electrical characteristics</code>、<code>Package</code>、<code>Layout</code>、<code>NRST</code>、<code>BOOT</code>、<code>Oscillator</code>、<code>Dropout</code>。</p>
+<blockquote>
+<p>不要记页码，版本不同页码会变；用搜索，找到后记“表/图的名字”。</p>
+</blockquote>
+<h2 id="8_2">8　常见坑</h2>
+<ul>
+<li>只看 Main function，不看 Additional functions；</li>
+<li>不看封装，48 脚的脚在 64 脚上不存在；</li>
+<li>把“典型应用”的电容值照抄，不按自己的输入/负载改；</li>
+<li>把“绝对最大值”当“推荐工作值”；</li>
+<li>不看固定/可调版本（AMS1117-3.3 vs -ADJ）；</li>
+<li>把 3.3 V 器件接到 5 V（或反过来）；</li>
+<li>把比较器当运放用（或运放当比较器）。</li>
+</ul>
+<hr />
+<p>下一篇：<a href="第3篇_工具书/02_公式速查.md">公式速查</a></p>
+<hr />
+<h1 id="02_2">工具书 02　公式速查</h1>
+<blockquote>
+<p>每个公式配一个本项目里的例子。单位：V、A、Ω、F、Hz、°C。</p>
+</blockquote>
+<h2 id="1_3">1　分压与阻抗</h2>
+<pre><code>Vout = Vin × R2 / (R1 + R2)
+分压比 = (R1 + R2) / R2
+戴维南电阻 = R1 ‖ R2
+</code></pre>
+<p>例：R1=100 kΩ、R2=10 kΩ，30 V 输入 → 2.727 V；戴维南 9.09 kΩ。</p>
+<blockquote>
+<p>留余量：30 V 不要顶到 3.3 V；本项目留 0.57 V（17%）。</p>
+</blockquote>
+<h2 id="2-rc">2　RC 低通</h2>
+<pre><code>fc = 1 / (2π R C)
+τ = R C
+</code></pre>
+<p>例：9.09 kΩ × 100 nF → fc ≈ 175 Hz；1 kΩ × 100 nF → 1.59 kHz。</p>
+<h2 id="3-led">3　LED 限流</h2>
+<pre><code>R = (Vcc − Vf) / I
+P_R = I² R
+</code></pre>
+<p>例：3.3 V、Vf≈1.8 V、I=1.5 mA → R≈1 kΩ；LED Vf 有范围，按最小/最大验算。</p>
+<h2 id="4-ldo">4　LDO</h2>
+<pre><code>压降余量 = Vin − Vout ≥ dropout
+P_LDO = (Vin − Vout) × I
+温升 ≈ P × θJA
+</code></pre>
+<p>例：5 V−0.4 V（D1）−3.3 V=1.3 V；55 mA → 7 mW；SOT-223 温升几度。</p>
+<blockquote>
+<p>5 V 输入掉到 4.7 V 以下，余量只剩约 1 V，可能掉出稳压。</p>
+</blockquote>
+<h2 id="5-adc">5　ADC</h2>
+<pre><code>LSB = Vref / 2^N
+输入分辨率 = LSB × 分压比
+</code></pre>
+<p>例：3.3 V/4096=0.806 mV；×11=8.86 mV/LSB。</p>
+<p>平均 N 次，噪声约降 √N；16 次平均理论上约 4 倍。</p>
+<p>如果用 Vrefint 校准 VDDA：</p>
+<pre><code>VDDA ≈ 3.3 V × VREFINT_CAL / raw_vrefint
+</code></pre>
+<p>（VREFINT_CAL 是芯片出厂校准值，具体地址/值查参考手册。）</p>
+<h2 id="6_3">6　运放失调</h2>
+<pre><code>输入误差 = Vos × 分压比
+温漂折算 = ΔVos/ΔT × 分压比
+</code></pre>
+<p>例：MCP6002 Vos 3.5 mV × 11 ≈ 38.5 mV（校准）；2.7 µV/°C × 11 ≈ 30 µV/°C。</p>
+<h2 id="7_1">7　比较器迟滞</h2>
+<pre><code>迟滞 ΔV = VDD × Rth / (Rth + Rf)
+Rth = Rseries ‖ Rbias
+</code></pre>
+<p>例：Rseries=1 kΩ、Rbias=50 kΩ → Rth≈0.98 kΩ；Rf=100 kΩ、VDD=3.3 V → ΔV≈32 mV。</p>
+<p>最小可测幅度约 2×ΔV（实际保证 100 mVpp）。</p>
+<h2 id="8_3">8　晶振负载电容</h2>
+<pre><code>C1 = C2 ≈ 2 × (CL − Cstray)
+</code></pre>
+<p>Cstray 取 3–5 pF。例：CL=18 pF、Cstray≈4.5 pF → C≈27 pF；用 C0G/NP0。</p>
+<h2 id="9_1">9　测频误差</h2>
+<p><strong>测周法</strong>（低频）：</p>
+<pre><code>f = N / t           （t 是 N 个周期的总时间）
+相对误差 ≈ ±1 tick / t + 晶振误差
+</code></pre>
+<p>例：1 kHz、1 µs 时基、测 10 个周期（10 ms=10000 ticks）→ 约 ±0.01%。</p>
+<p><strong>计数法</strong>（高频）：</p>
+<pre><code>f = N / gate
+相对误差 ≈ ±1 count / N + 晶振误差
+</code></pre>
+<p>例：1 MHz、100 ms 闸门 → 100000 counts → ±10 ppm；1 kHz 同样闸门只有 100 counts → ±1%，所以低频不能用计数法。</p>
+<p><strong>晶振误差</strong>：±30 ppm（初始）+ ±30 ppm（温漂）+ 3 ppm/年。</p>
+<blockquote>
+<p>本项目：低频测周、高频计数，切换点约 20 kHz（加滞回防止来回跳）。具体在固件章补。</p>
+</blockquote>
+<h2 id="10_1">10　钳位/保护</h2>
+<pre><code>I_clamp ≈ (Vin − Vclamp) / Rseries
+P_R = I² R
+</code></pre>
+<p>例：反接 −30 V，抽头 −2.727 V，钳位到 −0.3 V，Rseries=9.09 kΩ → 0.27 mA；100 V 浪涌 → 约 0.6 mA。</p>
+<h2 id="11_2">11　走线/电流（保守估）</h2>
+<ul>
+<li>1 oz 铜、温升 10 °C：约 0.5 A / 0.5 mm 宽（经验值）；</li>
+<li>本项目 5 V/3.3 V 主干 0.5–0.8 mm；信号 0.2–0.25 mm；</li>
+<li>30 V 输入：线宽 ≥0.5 mm，间距 ≥0.5 mm。</li>
+</ul>
+<h2 id="12_3">12　功率与散热</h2>
+<pre><code>P = V × I = I² R = V² / R
+</code></pre>
+<p>例：R2 100 kΩ 上 30 V 分压电流 0.273 mA → 7.4 mW；0603 够。</p>
+<h2 id="13_2">13　常用单位</h2>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th>单位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>电压</td>
+<td>V</td>
+</tr>
+<tr>
+<td>电流</td>
+<td>A</td>
+</tr>
+<tr>
+<td>电阻</td>
+<td>Ω</td>
+</tr>
+<tr>
+<td>电容</td>
+<td>F（µF=10⁻⁶，nF=10⁻⁹，pF=10⁻¹²）</td>
+</tr>
+<tr>
+<td>频率</td>
+<td>Hz（kHz=10³，MHz=10⁶）</td>
+</tr>
+<tr>
+<td>时间</td>
+<td>s（ms=10⁻³，µs=10⁻⁶，ns=10⁻⁹）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p>下一篇：<a href="第3篇_工具书/03_检查清单.md">检查清单</a></p>
+<hr />
+<h1 id="03_2">工具书 03　检查清单</h1>
+<blockquote>
+<p>打印或复制到项目里，每完成一步勾一遍。清单不是形式，是防止“以为自己检查过了”。</p>
+</blockquote>
+<h2 id="a_1">A. 指标/方案</h2>
+<ul>
+<li>[ ] 量程、分辨率、精度、输入阻抗、刷新率、供电、尺寸都写了</li>
+<li>[ ] 精度有“读数% / 满量程%”的定义</li>
+<li>[ ] 有误差预算（分压、基准、运放、ADC、晶振、比较器）</li>
+<li>[ ] 关键方案有对比（≥2 个候选）和理由</li>
+<li>[ ] 明确第一版不做什么</li>
+</ul>
+<h2 id="b_1">B. 框图/电源树/引脚</h2>
+<ul>
+<li>[ ] 每个块能写“把什么变成什么”</li>
+<li>[ ] 电源树从输入到每个负载都能追</li>
+<li>[ ] 9 个电源/地脚（MCU）都数到</li>
+<li>[ ] 复用脚不冲突（USART/I2C/TIM/JTAG/SWD）</li>
+<li>[ ] 时钟树/波特率/ADC 时钟算过</li>
+</ul>
+<h2 id="c">C. 原理图</h2>
+<ul>
+<li>[ ] 每个器件能说出作用、取值依据</li>
+<li>[ ] 每个 IC 电源脚有去耦</li>
+<li>[ ] 每个连接器/开关/二极管/LED 极性正确</li>
+<li>[ ] 固定/可调版本没混（AMS1117-3.3 vs ADJ）</li>
+<li>[ ] 4 脚开关 1-2/3-4 分组正确</li>
+<li>[ ] 闲置运放/比较器处理（跟随器接地）</li>
+<li>[ ] 测试点/网络名统一</li>
+<li>[ ] 没有 <code>{Value}</code>、重复位号</li>
+</ul>
+<h2 id="d">D. 网表</h2>
+<ul>
+<li>[ ] 按块列出“应有成员”，逐行对</li>
+<li>[ ] 没有自动网络名（或已标注）</li>
+<li>[ ] 没有单脚网络（除非预留）</li>
+<li>[ ] 关键网络成员齐全（OSC_IN/OUT、IN+/IN−、OUT、TIM2_CH1、ADC1_IN1）</li>
+<li>[ ] 电源/地网络没有短路</li>
+<li>[ ] 没有 T 型交叉误连/该连没连</li>
+<li>[ ] 网表 ↔ 原理图一致</li>
+</ul>
+<h2 id="e-bom">E. 封装/BOM</h2>
+<ul>
+<li>[ ] 封装都指定（含 SOT-223 第 4 脚、LQFP48 1 脚）</li>
+<li>[ ] 封装极性（LED/电解/二极管/SOT-223）</li>
+<li>[ ] 连接器公母/1 脚/弯直针</li>
+<li>[ ] BOM 的 Value/MPN 一致（重点 27 pF/10 µF/1 µF）</li>
+<li>[ ] H3/OLED 模块与座子都齐</li>
+<li>[ ] 数量 = 焊接数 + 备件</li>
+<li>[ ] 导出 BOM 后人工过一遍</li>
+</ul>
+<h2 id="f">F. 布局</h2>
+<ul>
+<li>[ ] 连接器靠边、朝外、插拔不打架</li>
+<li>[ ] 模拟/数字分区</li>
+<li>[ ] 晶振贴脚、线短、下面不走线</li>
+<li>[ ] 每个 VDD 100 nF 贴脚；C18 10 µF 近 U5</li>
+<li>[ ] VDDA R13/C22/C23 贴 9 脚</li>
+<li>[ ] 30 V 输入与低压线间距</li>
+<li>[ ] 安装孔/板框/OLED 固定</li>
+<li>[ ] 先摆后布，布局截图过一遍</li>
+</ul>
+<h2 id="g">G. 布线</h2>
+<ul>
+<li>[ ] 电源→地→晶振/复位→模拟→数字</li>
+<li>[ ] OSC 短/直/无过孔/无分叉</li>
+<li>[ ] NRST 不与 OSC 并行</li>
+<li>[ ] 30 V 输入间距/走线</li>
+<li>[ ] 模拟地单点，数字回流不穿过</li>
+<li>[ ] 底层地完整，地过孔多</li>
+<li>[ ] 无需等长/差分；不要过度约束</li>
+<li>[ ] DRC 0 error</li>
+</ul>
+<h2 id="h-3d">H. 3D/打样</h2>
+<ul>
+<li>[ ] 3D 看 OLED/排针/按键/晶振/DC 座/端子</li>
+<li>[ ] H1 弯针方向；H1/H2/H3 公母</li>
+<li>[ ] 丝印：VIN/GND/FIN、SWD、UART、BOOT0、板名/版本</li>
+<li>[ ] Gerber/钻孔/BOM/坐标（如需 SMT）</li>
+<li>[ ] 工艺参数与厂家能力匹配</li>
+<li>[ ] 元件多买 2–3 个（MCU/运放/比较器）</li>
+</ul>
+<h2 id="i">I. 焊接/上电</h2>
+<ul>
+<li>[ ] 分阶段焊接：电源→MCU/晶振→前端→HMI</li>
+<li>[ ] 每级先量电阻/电压</li>
+<li>[ ] 限流 100 mA 上电</li>
+<li>[ ] 5 V/3.3 V 正常；LED1 亮</li>
+<li>[ ] SWD 能连；点灯/串口</li>
+<li>[ ] 电压通道 0/5/30 V 抽头</li>
+<li>[ ] 频率通道 1 kHz/1 MHz 输出</li>
+<li>[ ] 30 V 时 3.3 V 不塌</li>
+</ul>
+<h2 id="j">J. 校准/测试</h2>
+<ul>
+<li>[ ] 电压两点校准（5/25 V 或实际基准）</li>
+<li>[ ] 零点附近单独测</li>
+<li>[ ] 频率单点/多点校准</li>
+<li>[ ] 参数掉电保存</li>
+<li>[ ] 测试记录（第 3 篇 06）</li>
+<li>[ ] 温漂/重复性/长时间</li>
+</ul>
+<hr />
+<p>下一篇：<a href="第3篇_工具书/04_错题本.md">错题本</a></p>
+<hr />
+<h1 id="04_2">工具书 04　错题本</h1>
+<blockquote>
+<p>这些错误都是这个项目真实发生过的。看别人的“正确答案”学得慢，看“错在哪”学得快。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>阶段</th>
+<th>症状</th>
+<th>原因</th>
+<th>修复</th>
+<th>教训</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>电源</td>
+<td><code>+5V_RAW</code> 出现两个 DC 座</td>
+<td>复制了 DC2 没删</td>
+<td>删 DC2</td>
+<td>复制器件后查位号</td>
+</tr>
+<tr>
+<td>2</td>
+<td>电源</td>
+<td>U1 1 脚写 <code>ADJ(GND)</code></td>
+<td>用了可调版符号</td>
+<td>确认买 AMS1117-3.3</td>
+<td>固定/可调不能混</td>
+</tr>
+<tr>
+<td>3</td>
+<td>电源</td>
+<td>U1.4 悬空</td>
+<td>TAB 没接</td>
+<td>U1.4→+3V3</td>
+<td>SOT-223 第 4 脚是输出/散热</td>
+</tr>
+<tr>
+<td>4</td>
+<td>电源</td>
+<td>测试点 2P 两脚短接</td>
+<td>位号 <code>5v/3v3/gnd</code></td>
+<td>改 1P 或 TP1–TP3</td>
+<td>测试点别和网络名混</td>
+</tr>
+<tr>
+<td>5</td>
+<td>电源</td>
+<td>BOM <code>{Value}</code></td>
+<td>没填</td>
+<td>全部补</td>
+<td>不填值不能下单</td>
+</tr>
+<tr>
+<td>6</td>
+<td>MCU</td>
+<td>U6/C12/C13 不在网表</td>
+<td>晶振块忘接</td>
+<td>接 5/6 与两颗电容</td>
+<td>每块画完导网表</td>
+</tr>
+<tr>
+<td>7</td>
+<td>MCU</td>
+<td>VDDA 两电容串联</td>
+<td>画成串联，中间悬空</td>
+<td>改并联</td>
+<td>“并联到地”不要画成串联</td>
+</tr>
+<tr>
+<td>8</td>
+<td>MCU</td>
+<td>只画到电源时 NRST/BOOT/SWD 缺失</td>
+<td>进度没到</td>
+<td>按步骤继续</td>
+<td>分阶段验收，不提前算总账</td>
+</tr>
+<tr>
+<td>9</td>
+<td>MCU</td>
+<td>4 脚开关可能常复位</td>
+<td>1/2 分别接信号和地</td>
+<td>1-2 一组、3-4 一组</td>
+<td>4 脚开关内部成对导通</td>
+</tr>
+<tr>
+<td>10</td>
+<td>MCU</td>
+<td>LED 不亮/极性疑</td>
+<td>符号 1/2 脚方向</td>
+<td>看三角形，阴极接 GND/PC13</td>
+<td>别死记脚号</td>
+</tr>
+<tr>
+<td>11</td>
+<td>MCU</td>
+<td>H1 公母不匹配</td>
+<td>用错 V-M/V-F</td>
+<td>按模块/线选</td>
+<td>插不上就白画</td>
+</tr>
+<tr>
+<td>12</td>
+<td>电压</td>
+<td>运放输出锁死</td>
+<td>分压接 IN−、反馈接 IN+</td>
+<td>分压→3(+)，反馈 1→2(−)</td>
+<td>先看符号 +/−</td>
+</tr>
+<tr>
+<td>13</td>
+<td>电压</td>
+<td>一颗双运放变成两人位号 U9/U10</td>
+<td>放了两个单元成两颗芯片</td>
+<td>同一颗 U3.1/U3.2</td>
+<td>多单元器件共位号</td>
+</tr>
+<tr>
+<td>14</td>
+<td>电压</td>
+<td>读数被钳死</td>
+<td>BAT54S 的 GND/+3V3 反了</td>
+<td>1 GND、2 +3V3、3 信号</td>
+<td>看三角形，pin1 阳极</td>
+</tr>
+<tr>
+<td>15</td>
+<td>电压</td>
+<td>0 V 附近不准</td>
+<td>运放输出最低 5–20 mV</td>
+<td>零点校准或换运放</td>
+<td>看输出摆幅，不只看失调</td>
+</tr>
+<tr>
+<td>16</td>
+<td>频率</td>
+<td>比较器不翻转/锁死</td>
+<td>信号进 IN−、IN+ 只有反馈</td>
+<td>信号→3(+)，参考→4(−)</td>
+<td>比较器反馈必须回 IN+</td>
+</tr>
+<tr>
+<td>17</td>
+<td>频率</td>
+<td>没有门槛/读数乱</td>
+<td>IN− 没有 1.65 V 参考</td>
+<td>R6/R10 10k + C10 100 nF</td>
+<td>参考要旁路</td>
+</tr>
+<tr>
+<td>18</td>
+<td>频率</td>
+<td><code>TIM2_CH1</code> 只有 MCU</td>
+<td>输出没接 PA0</td>
+<td>U4.1→R12→U5.10</td>
+<td>每块都要“输出到 MCU”</td>
+</tr>
+<tr>
+<td>19</td>
+<td>频率</td>
+<td>迟滞不可控</td>
+<td>少了 R8 1k</td>
+<td>C9 后串 1k</td>
+<td>迟滞由节点阻抗决定</td>
+</tr>
+<tr>
+<td>20</td>
+<td>频率</td>
+<td>参考噪声大</td>
+<td>R6/R10 用 100k</td>
+<td>改 10k</td>
+<td>参考阻抗低一点更稳</td>
+</tr>
+<tr>
+<td>21</td>
+<td>频率</td>
+<td>1 Vpp 不触发（若用 74HC14）</td>
+<td>迟滞约 0.5 V</td>
+<td>换 TLV3201 或放大</td>
+<td>器件参数要对着信号幅度</td>
+</tr>
+<tr>
+<td>22</td>
+<td>布局</td>
+<td>晶振线长、和 NRST/VDDA 平行</td>
+<td>U6 放芯片下方</td>
+<td>挪到 5/6 脚外侧，缩短</td>
+<td>晶振靠摆放，不靠规则</td>
+</tr>
+<tr>
+<td>23</td>
+<td>布局</td>
+<td>晶振下面有铜/走线</td>
+<td>没做 keepout/地环</td>
+<td>顶层挖空、底层完整地、地环过孔</td>
+<td>先看手册/参考布局</td>
+</tr>
+<tr>
+<td>24</td>
+<td>布局</td>
+<td>OSC 线和地环短路</td>
+<td>穿过地环没留缺口</td>
+<td>DRC/放大看</td>
+<td>画完跑 DRC + 高亮</td>
+</tr>
+<tr>
+<td>25</td>
+<td>机械</td>
+<td>OLED 模块只靠排针，会晃</td>
+<td>安装孔没对齐</td>
+<td>尼龙柱/支架/双面胶</td>
+<td>3D 检查机械</td>
+</tr>
+<tr>
+<td>26</td>
+<td>机械</td>
+<td>H1 方向/直弯针错</td>
+<td>买成直针/方向朝内</td>
+<td>按 BOM/3D 选 H-M，朝板外</td>
+<td>连接器方向也是设计</td>
+</tr>
+<tr>
+<td>27</td>
+<td>BOM</td>
+<td>27 pF 的料号是 100 nF</td>
+<td>MPN 复制错</td>
+<td>重新选料</td>
+<td>Value 和 MPN 都要核</td>
+</tr>
+<tr>
+<td>28</td>
+<td>BOM</td>
+<td>H3（OLED 座）没在 BOM</td>
+<td>模块 vs 座子混淆</td>
+<td>补 H3，确认公母</td>
+<td>模块不等于板上座子</td>
+</tr>
+<tr>
+<td>29</td>
+<td>流程</td>
+<td>把“还没画”当成“漏画”</td>
+<td>一次验收整块</td>
+<td>按块验收</td>
+<td>只检查当前阶段</td>
+</tr>
+<tr>
+<td>30</td>
+<td>流程</td>
+<td>截图看着对、网表不对</td>
+<td>只信截图</td>
+<td>以网表为准</td>
+<td>截图会骗人</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_40">怎么用</h2>
+<ul>
+<li>每犯一个新错，就在表里加一行；</li>
+<li>复盘时问：<strong>这是知识问题（不知道）、流程问题（没检查）、还是工具问题（没工具）？</strong></li>
+<li>知识问题 → 回手册/第 3 篇 01；流程问题 → 加检查清单；工具问题 → 补工具/方法。</li>
+</ul>
+<hr />
+<p>下一篇：<a href="第3篇_工具书/05_新项目模板.md">新项目模板</a></p>
+<hr />
+<h1 id="05_1">工具书 05　新项目模板</h1>
+<blockquote>
+<p>下一个项目可以照着这个模板开篇，然后接到合集后面。</p>
+</blockquote>
+<h2 id="1_4">1　一页指标</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>目标</th>
+<th>条件</th>
+<th>验证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>量程/范围</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>分辨率</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>精度</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>输入阻抗/幅度</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>刷新/响应</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>供电/尺寸/成本</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="2_3">2　方案对比</h2>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>优点</th>
+<th>代价</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>B</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3_3">3　系统框图</h2>
+<pre><code>输入 → 调理 → 采集 → 处理 → 显示/输出
+        │        │
+        └─ 电源树 ┘
+</code></pre>
+<p>每块写一句“把什么变成什么”。</p>
+<h2 id="4_3">4　引脚/外设分配</h2>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>引脚</th>
+<th>外设</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>冲突检查：重映射/默认映射/JTAG/SWD/晶振/BOOT。</p>
+<h2 id="5_3">5　误差预算</h2>
+<table>
+<thead>
+<tr>
+<th>误差源</th>
+<th>量级</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="6_4">6　原理图分块</h2>
+<ul>
+<li>电源：</li>
+<li>最小系统：</li>
+<li>模拟前端：</li>
+<li>人机接口：</li>
+<li>调试接口：</li>
+</ul>
+<p>每块配：电路、逐器件“为什么”、计算、网表、检查清单。</p>
+<h2 id="7_2">7　网表复核</h2>
+<pre><code>网络   应有成员   实际   通过?
+</code></pre>
+<h2 id="8-bom">8　封装/BOM</h2>
+<ul>
+<li>关键封装：</li>
+<li>极性器件：</li>
+<li>BOM 重点核对：</li>
+</ul>
+<h2 id="9-pcb">9　PCB 布局/布线</h2>
+<ul>
+<li>板框/层数/厚度：</li>
+<li>分区：</li>
+<li>关键网络（晶振/模拟/电源/30 V）：</li>
+<li>3D/机械：</li>
+</ul>
+<h2 id="10_2">10　测试记录</h2>
+<p>见工具书 06。</p>
+<h2 id="11_3">11　接进合集</h2>
+<ol>
+<li>新建 <code>第N篇_项目名/</code> 目录；</li>
+<li>按上面的顺序建章节；</li>
+<li>在 README 的目录里加链接；</li>
+<li>更新版本号/日期；</li>
+<li>运行 <code>build_book.py</code> 生成单文件版；</li>
+<li>把最终图片/网表/BOM 放进 <code>assets/</code>。</li>
+</ol>
+<hr />
+<p>下一篇：<a href="第3篇_工具书/06_测试记录模板.md">测试记录模板</a></p>
+<hr />
+<h1 id="06_1">工具书 06　测试记录模板</h1>
+<blockquote>
+<p>测试记录不是“给自己看的”，是“让别人能复现”。每一项写：日期、温度、仪器型号、设置、读数。</p>
+</blockquote>
+<h2 id="1_5">1　上电记录</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>实测</th>
+<th>期望</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5 V 对地电阻（不上电）</td>
+<td></td>
+<td>非 0</td>
+<td></td>
+</tr>
+<tr>
+<td>3.3 V 对地电阻（不上电）</td>
+<td></td>
+<td>几百 Ω 以上</td>
+<td></td>
+</tr>
+<tr>
+<td>5 V 输入（限流 100 mA）</td>
+<td></td>
+<td>约 4.6 V</td>
+<td></td>
+</tr>
+<tr>
+<td>+3V3</td>
+<td></td>
+<td>约 3.3 V</td>
+<td></td>
+</tr>
+<tr>
+<td>静态电流</td>
+<td></td>
+<td>几十 mA 内</td>
+<td></td>
+</tr>
+<tr>
+<td>LED1</td>
+<td></td>
+<td>亮</td>
+<td></td>
+</tr>
+<tr>
+<td>SWD 连接</td>
+<td></td>
+<td>能读 ID</td>
+<td></td>
+</tr>
+<tr>
+<td>LED2 点灯</td>
+<td></td>
+<td>闪/亮</td>
+<td></td>
+</tr>
+<tr>
+<td>串口</td>
+<td></td>
+<td>115200 正常</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>日期/温度/电源型号：<strong><em>_</em></strong>_____</p>
+<h2 id="2_4">2　电压通道记录</h2>
+<p>仪器：可调电源（型号）、万用表（型号）、板子编号。</p>
+<table>
+<thead>
+<tr>
+<th>输入（万用表）</th>
+<th>抽头（理论）</th>
+<th>抽头（实测）</th>
+<th>ADC raw</th>
+<th>显示值</th>
+<th>误差</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.00 V</td>
+<td>0 V</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1.00 V</td>
+<td>0.0909 V</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>5.00 V</td>
+<td>0.4545 V</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>10.00 V</td>
+<td>0.9091 V</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>15.00 V</td>
+<td>1.3636 V</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>20.00 V</td>
+<td>1.8182 V</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>25.00 V</td>
+<td>2.2727 V</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>30.00 V</td>
+<td>2.7273 V</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>校准点：V1=<strong><em>_</em>_ raw1=</strong><strong><em>_；V2=</em></strong><strong><em> raw2=</em></strong>___。</p>
+<h2 id="3_4">3　频率通道记录</h2>
+<p>仪器：信号源（型号）、示波器（型号）。</p>
+<table>
+<thead>
+<tr>
+<th>设定频率</th>
+<th>波形</th>
+<th>幅度</th>
+<th>显示值</th>
+<th>误差</th>
+<th>比较器输出</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 kHz</td>
+<td>正弦</td>
+<td>1 Vpp</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1 kHz</td>
+<td>方波</td>
+<td>1 Vpp</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1 kHz</td>
+<td>三角</td>
+<td>1 Vpp</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>10 kHz</td>
+<td>正弦</td>
+<td>1 Vpp</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>100 kHz</td>
+<td>正弦</td>
+<td>1 Vpp</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>500 kHz</td>
+<td>正弦</td>
+<td>1 Vpp</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1 MHz</td>
+<td>正弦</td>
+<td>1 Vpp</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1 MHz</td>
+<td>方波</td>
+<td>1 Vpp</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>幅度测试：1 MHz，0.1/0.2/0.5/1/2/5 Vpp 各测一次。</p>
+<h2 id="4_4">4　环境/备注</h2>
+<ul>
+<li>温度：</li>
+<li>供电：</li>
+<li>板子版本：</li>
+<li>异常现象/处理：</li>
+<li>下次改进：</li>
+</ul>
+<hr />
+<p><a href="README.md">返回工具书目录</a></p>
+<footer>
+  由 build_book.py 自动生成。源文件：各章节 Markdown；图片/网表/BOM 在 assets/。
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it."
+title: "硬件设计合集：从画第一块板，到做出一台双通道测量仪"
+version: 1.0.0
+date-released: 2026-12-18
+authors:
+  - name: "Mr Khalil"
+license: CC-BY-SA-4.0
+type: book
+abstract: "A Chinese-language hardware design tutorial and workbook: from first PCB to a dual-channel STM32-based measurement instrument."
+keywords:
+  - STM32
+  - PCB
+  - 测量仪
+  - 硬件设计
+  - 电赛
